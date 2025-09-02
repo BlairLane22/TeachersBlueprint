@@ -1,0 +1,201 @@
+/* Pricing Page Styles */
+
+/* Remove any gaps on pricing page */
+body.pricing-page {
+  margin: 0;
+  /* padding-top: -100px; */
+  padding: 0;
+}
+
+.pricing-page .navbar {
+  margin-bottom: 0;
+}
+
+/* Hero Section */
+.pricing-hero {
+  /* background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%); */
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%);
+  position: relative;
+  padding: 4rem 0 10rem 0;
+  overflow: hidden;
+  color: white;
+  margin-top: -25px;
+}
+
+.pricing-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.pricing-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.pricing-hero-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+  color: white;
+}
+
+.text-gradient {
+  color: white;
+}
+
+.pricing-hero-subtitle {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.pricing-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.pricing-feature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.pricing-feature-icon {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: white;
+}
+
+/* Floating Elements */
+.pricing-hero-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.floating-element {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.6);
+  animation: float 8s ease-in-out infinite;
+}
+
+.element-1 {
+  top: 20%;
+  left: 10%;
+  animation-delay: 0s;
+}
+
+.element-2 {
+  top: 30%;
+  right: 15%;
+  animation-delay: 2s;
+}
+
+.element-3 {
+  bottom: 30%;
+  left: 15%;
+  animation-delay: 4s;
+}
+
+.element-4 {
+  bottom: 20%;
+  right: 10%;
+  animation-delay: 1s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(180deg); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .pricing-hero {
+    padding: 2.5rem 0 6rem 0;
+  }
+
+  .pricing-hero-title {
+    font-size: 1.75rem;
+  }
+
+  .pricing-features-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .floating-element {
+    display: none;
+  }
+}
+
+/* Pricing Cards Section */
+.pricing-cards-section {
+  background: linear-gradient(to bottom, transparent 0%, transparent 5rem, #f8f9fa 5rem, #f8f9fa 100%);
+  padding: 0 0 5rem 0;
+  margin-top: -5rem;
+  position: relative;
+  z-index: 10;
+}
+
+/* Pricing Cards */
+.pricing-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pricing-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+}
+
+.pricing-card.featured {
+  transform: scale(1.05);
+  z-index: 10;
+}
+
+.pricing-card.featured:hover {
+  transform: scale(1.05) translateY(-10px);
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: #f8f9fa;
+  color: #0d6efd;
+}
+
+.accordion-button:focus {
+  box-shadow: none;
+  border-color: #0d6efd;
+}

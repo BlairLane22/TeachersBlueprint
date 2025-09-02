@@ -1,0 +1,79 @@
+<div class="col-12">
+  <div class="lesson-card">
+    <div class="lesson-card-header">
+      <div class="lesson-card-title">
+        <%= link_to lesson_plan_path(lesson_plan), class: "lesson-card-title-link" do %>
+          <h5 class="mb-1"><%= lesson_plan.title %></h5>
+          <div class="lesson-card-topic text-muted">
+            <i class="fas fa-lightbulb me-1"></i><%= lesson_plan.topic %>
+          </div>
+        <% end %>
+      </div>
+      <div class="lesson-card-actions">
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="fas fa-ellipsis-h"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><%= link_to lesson_plan, class: "dropdown-item" do %>
+              <i class="fas fa-eye me-2"></i>View
+            <% end %></li>
+            <li><%= link_to edit_lesson_plan_path(lesson_plan), class: "dropdown-item" do %>
+              <i class="fas fa-edit me-2"></i>Edit
+            <% end %></li>
+            <li><%= link_to duplicate_lesson_plan_path(lesson_plan), class: "dropdown-item" do %>
+              <i class="fas fa-copy me-2"></i>Duplicate
+            <% end %></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><%= link_to lesson_plan,
+                            data: { "turbo-method": :delete, "turbo-confirm": "Are you sure?" },
+                            class: "dropdown-item text-danger" do %>
+              <i class="fas fa-trash me-2"></i>Delete
+            <% end %></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <%= link_to lesson_plan_path(lesson_plan), class: "lesson-card-body-link" do %>
+      <div class="lesson-card-body">
+        <div class="lesson-card-badges">
+          <span class="badge bg-primary">
+            <i class="fas fa-tag me-1"></i><%= lesson_plan.subject.name %>
+          </span>
+          <span class="badge bg-info">
+            <i class="fas fa-users me-1"></i><%= lesson_plan.grade_level.name %>
+          </span>
+          <span class="badge bg-secondary">
+            <i class="fas fa-clock me-1"></i><%= lesson_plan.duration %> min
+          </span>
+          <% if lesson_plan.public? %>
+            <span class="badge bg-success">
+              <i class="fas fa-globe me-1"></i>Public
+            </span>
+          <% else %>
+            <span class="badge bg-secondary">
+              <i class="fas fa-lock me-1"></i>Private
+            </span>
+          <% end %>
+          <% if lesson_plan.ratings.any? %>
+            <span class="badge bg-warning text-dark">
+              <i class="fas fa-star me-1"></i><%= lesson_plan.average_rating.round(1) %> (<%= lesson_plan.rating_count %>)
+            </span>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="lesson-card-footer">
+        <div class="lesson-card-meta">
+          <span class="text-muted">
+            <i class="fas fa-calendar me-1"></i>Created <%= time_ago_in_words(lesson_plan.created_at) %> ago
+          </span>
+          <span class="text-muted">
+            <i class="fas fa-file-alt me-1"></i><%= lesson_plan.template_name %>
+          </span>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

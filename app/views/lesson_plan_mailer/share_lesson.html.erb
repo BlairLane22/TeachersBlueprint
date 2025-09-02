@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <style>
+      body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+      .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+      .header { background: #0d6efd; color: white; padding: 20px; text-align: center; }
+      .content { padding: 20px; background: #f8f9fa; }
+      .lesson-info { background: white; padding: 15px; border-radius: 5px; margin: 15px 0; }
+      .btn { display: inline-block; padding: 12px 24px; background: #0d6efd; color: white; text-decoration: none; border-radius: 5px; }
+      .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>📚 Lesson Plan Shared</h1>
+      </div>
+      
+      <div class="content">
+        <h2>Hello!</h2>
+        
+        <p><strong><%= @shared_by.full_name %></strong> has shared a lesson plan with you:</p>
+        
+        <div class="lesson-info">
+          <h3><%= @lesson_plan.title %></h3>
+          <p><strong>Subject:</strong> <%= @lesson_plan.subject.name %></p>
+          <p><strong>Grade Level:</strong> <%= @lesson_plan.grade_level.name %></p>
+          <p><strong>Topic:</strong> <%= @lesson_plan.topic %></p>
+          <p><strong>Duration:</strong> <%= @lesson_plan.duration %> minutes</p>
+          
+          <% if @lesson_plan.ratings.any? %>
+            <p><strong>Rating:</strong> 
+              <% @lesson_plan.average_rating.to_i.times do %>⭐<% end %>
+              (<%= @lesson_plan.rating_count %> reviews)
+            </p>
+          <% end %>
+        </div>
+        
+        <% if @message.present? %>
+          <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 15px 0;">
+            <h4>Personal Message:</h4>
+            <p><em>"<%= @message %>"</em></p>
+          </div>
+        <% end %>
+        
+        <p style="text-align: center; margin: 30px 0;">
+          <a href="<%= @lesson_url %>" class="btn">View Lesson Plan</a>
+        </p>
+        
+        <p>This lesson plan was created using <strong>Lesson Blueprint</strong>, the AI-powered lesson planning platform trusted by educators worldwide.</p>
+        
+        <p>Want to create your own lesson plans? <a href="<%= new_user_registration_url %>">Sign up for free</a> and get 5 AI-generated lesson plans per month!</p>
+      </div>
+      
+      <div class="footer">
+        <p>This email was sent by Lesson Blueprint on behalf of <%= @shared_by.full_name %>.</p>
+        <p>© <%= Date.current.year %> Lesson Blueprint. Built for teachers, by teachers.</p>
+      </div>
+    </div>
+  </body>
+</html>

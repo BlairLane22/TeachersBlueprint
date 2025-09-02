@@ -1,0 +1,312 @@
+<!-- Header -->
+<div class="dashboard-header">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+      <div class="col">
+        <h1 class="dashboard-title">My lesson plans</h1>
+        <p class="dashboard-subtitle">Manage and organize your lesson library</p>
+      </div>
+      <div class="col-auto">
+        <%= link_to new_lesson_plan_path, class: "btn btn-primary" do %>
+          <i class="fas fa-plus me-2"></i>Create lesson plan
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid pb-5">
+
+  <!-- Filters -->
+  <div class="content-card mb-4">
+    <div class="content-card-body">
+      <%= form_with url: lesson_plans_path, method: :get, local: true, class: "row g-3" do |form| %>
+        <div class="col-lg-2 col-md-4 col-sm-6">
+          <%= form.label :subject_filter, "Subject", class: "metric-label d-block mb-2" %>
+          <%= form.select :subject_filter,
+              options_from_collection_for_select(Subject.ordered, :id, :name, params[:subject_filter]),
+              { prompt: "All subjects" },
+              { class: "form-select" } %>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6">
+          <%= form.label :grade_filter, "Grade level", class: "metric-label d-block mb-2" %>
+          <%= form.select :grade_filter,
+              options_from_collection_for_select(GradeLevel.ordered, :id, :name, params[:grade_filter]),
+              { prompt: "All grades" },
+              { class: "form-select" } %>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6">
+          <%= form.label :template_filter, "Template", class: "metric-label d-block mb-2" %>
+          <%= form.select :template_filter,
+              options_for_select(LessonTemplateService.available_templates.map { |k, v| [v, k] }, params[:template_filter]),
+              { prompt: "All templates" },
+              { class: "form-select" } %>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6">
+          <%= form.label :sort, "Sort by", class: "metric-label d-block mb-2" %>
+          <%= form.select :sort,
+              options_for_select([
+                ['Newest first', 'newest'],
+                ['Oldest first', 'oldest'],
+                ['Title A-Z', 'title_asc'],
+                ['Title Z-A', 'title_desc'],
+                ['Subject A-Z', 'subject_asc'],
+                ['Grade level', 'grade_asc']
+              ], params[:sort] || 'newest'),
+              {},
+              { class: "form-select" } %>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6">
+          <%= form.label :view, "View", class: "metric-label d-block mb-2" %>
+          <%= form.select :view,
+              options_for_select([
+                ['List view', 'list'],
+                ['Group by subject', 'subject_folders'],
+                ['Group by grade', 'grade_folders']
+              ], params[:view] || 'list'),
+              {},
+              { class: "form-select" } %>
+        </div>
+
+        <div class="col-lg-2 col-md-8 col-sm-12">
+          <div class="d-flex gap-2 align-items-end h-100">
+            <%= form.submit "Apply", class: "btn btn-primary" %>
+            <% if params[:subject_filter].present? || params[:grade_filter].present? || params[:template_filter].present? || (params[:sort].present? && params[:sort] != 'newest') || (params[:view].present? && params[:view] != 'list') %>
+              <%= link_to lesson_plans_path, class: "btn btn-outline-secondary" do %>
+                Reset
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Active Filters Summary -->
+  <% if params[:subject_filter].present? || params[:grade_filter].present? || params[:template_filter].present? %>
+    <div class="mb-3">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="metric-label">Active filters:</span>
+        <% if params[:subject_filter].present? %>
+          <span class="badge bg-light text-dark">
+            Subject: <%= Subject.find(params[:subject_filter]).name %>
+            <%= link_to lesson_plans_path(request.query_parameters.except('subject_filter')), class: "text-decoration-none ms-1" do %>
+              <i class="fas fa-times"></i>
+            <% end %>
+          </span>
+        <% end %>
+        <% if params[:grade_filter].present? %>
+          <span class="badge bg-light text-dark">
+            Grade: <%= GradeLevel.find(params[:grade_filter]).name %>
+            <%= link_to lesson_plans_path(request.query_parameters.except('grade_filter')), class: "text-decoration-none ms-1" do %>
+              <i class="fas fa-times"></i>
+            <% end %>
+          </span>
+        <% end %>
+        <% if params[:template_filter].present? %>
+          <span class="badge bg-light text-dark">
+            Template: <%= LessonTemplateService.available_templates[params[:template_filter]] %>
+            <%= link_to lesson_plans_path(request.query_parameters.except('template_filter')), class: "text-decoration-none ms-1" do %>
+              <i class="fas fa-times"></i>
+            <% end %>
+          </span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Lesson Plans -->
+  <div class="content-card">
+    <div class="content-card-header">
+      <h3 class="content-card-title">
+        <% if @view_type == 'list' %>
+          <%= pluralize(@lesson_plans.total_count, 'lesson plan') %>
+        <% else %>
+          <%= pluralize(@grouped_lessons.values.flatten.count, 'lesson plan') %>
+        <% end %>
+        <% if params[:subject_filter].present? || params[:grade_filter].present? || params[:template_filter].present? %>
+          <span class="text-muted">(filtered)</span>
+        <% end %>
+      </h3>
+      <p class="content-card-subtitle">
+        <% case @view_type %>
+        <% when 'subject_folders' %>
+          Organized by subject
+        <% when 'grade_folders' %>
+          Organized by grade level
+        <% else %>
+          Your lesson library
+        <% end %>
+      </p>
+    </div>
+    <div class="content-card-body">
+      <% if (@view_type == 'list' && @lesson_plans.any?) || (@view_type != 'list' && @grouped_lessons.any?) %>
+
+        <% if @view_type == 'list' %>
+          <!-- List View -->
+          <div class="row g-3">
+            <% @lesson_plans.each do |lesson_plan| %>
+              <%= render 'lesson_card', lesson_plan: lesson_plan %>
+            <% end %>
+          </div>
+
+          <!-- Pagination for list view -->
+          <% if @lesson_plans.respond_to?(:total_pages) && @lesson_plans.total_pages > 1 %>
+            <div class="border-top mt-4 pt-3 text-center">
+              <%= paginate @lesson_plans %>
+            </div>
+          <% end %>
+
+        <% else %>
+          <!-- Folder View -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="folder-view-info">
+              <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Click folder headers to expand/collapse sections
+              </small>
+            </div>
+            <div class="folder-controls">
+              <button type="button" class="btn btn-sm btn-outline-secondary me-2" id="expandAllFolders">
+                <i class="fas fa-expand-alt me-1"></i>Expand All
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="collapseAllFolders">
+                <i class="fas fa-compress-alt me-1"></i>Collapse All
+              </button>
+            </div>
+          </div>
+
+          <% @grouped_lessons.each_with_index do |(group, lessons), index| %>
+            <div class="folder-group mb-4">
+              <div class="folder-header">
+                <button class="folder-toggle btn btn-link p-0 text-start w-100"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#folder-<%= index %>"
+                        aria-expanded="true"
+                        aria-controls="folder-<%= index %>">
+                  <h4 class="folder-title d-flex align-items-center justify-content-between">
+                    <div class="folder-title-content">
+                      <i class="fas fa-chevron-down folder-chevron me-2 text-muted transition-transform"></i>
+                      <% if @view_type == 'subject_folders' %>
+                        <i class="fas fa-folder text-primary me-2"></i><%= group.name %>
+                      <% else %>
+                        <i class="fas fa-folder text-info me-2"></i><%= group.name %>
+                      <% end %>
+                      <span class="badge bg-light text-dark ms-2"><%= lessons.count %></span>
+                    </div>
+                    <div class="folder-actions">
+                      <small class="text-muted">Click to expand/collapse</small>
+                    </div>
+                  </h4>
+                </button>
+              </div>
+              <div class="collapse show folder-content" id="folder-<%= index %>">
+                <div class="row g-3 mt-2">
+                  <% lessons.each do |lesson_plan| %>
+                    <%= render 'lesson_card', lesson_plan: lesson_plan %>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% else %>
+        <!-- Empty State -->
+        <div class="text-center py-5">
+          <div class="text-muted mb-3">
+            <i class="fas fa-book fa-3x opacity-25"></i>
+          </div>
+          <h5 class="text-muted">No lesson plans found</h5>
+          <p class="text-muted mb-3">
+            <% if params[:subject_filter].present? || params[:grade_filter].present? || params[:template_filter].present? %>
+              Try adjusting your filters or create a new lesson plan.
+            <% else %>
+              Create your first lesson plan to get started
+            <% end %>
+          </p>
+          <div class="d-flex gap-2 justify-content-center">
+            <%= link_to new_lesson_plan_path, class: "btn btn-primary" do %>
+              <i class="fas fa-plus me-2"></i>Create lesson plan
+            <% end %>
+            <% if params[:subject_filter].present? || params[:grade_filter].present? || params[:template_filter].present? %>
+              <%= link_to lesson_plans_path, class: "btn btn-outline-secondary" do %>
+                Clear filters
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Expand All functionality
+  const expandAllBtn = document.getElementById('expandAllFolders');
+  const collapseAllBtn = document.getElementById('collapseAllFolders');
+
+  if (expandAllBtn && collapseAllBtn) {
+    expandAllBtn.addEventListener('click', function() {
+      const allFolders = document.querySelectorAll('.folder-content');
+      const allToggles = document.querySelectorAll('.folder-toggle');
+
+      allFolders.forEach(folder => {
+        if (!folder.classList.contains('show')) {
+          const bsCollapse = new bootstrap.Collapse(folder, { show: true });
+        }
+      });
+
+      allToggles.forEach(toggle => {
+        toggle.setAttribute('aria-expanded', 'true');
+      });
+    });
+
+    collapseAllBtn.addEventListener('click', function() {
+      const allFolders = document.querySelectorAll('.folder-content');
+      const allToggles = document.querySelectorAll('.folder-toggle');
+
+      allFolders.forEach(folder => {
+        if (folder.classList.contains('show')) {
+          const bsCollapse = new bootstrap.Collapse(folder, { hide: true });
+        }
+      });
+
+      allToggles.forEach(toggle => {
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // Update button states based on folder states
+  function updateButtonStates() {
+    if (!expandAllBtn || !collapseAllBtn) return;
+
+    const allFolders = document.querySelectorAll('.folder-content');
+    const expandedFolders = document.querySelectorAll('.folder-content.show');
+
+    if (expandedFolders.length === 0) {
+      expandAllBtn.disabled = false;
+      collapseAllBtn.disabled = true;
+    } else if (expandedFolders.length === allFolders.length) {
+      expandAllBtn.disabled = true;
+      collapseAllBtn.disabled = false;
+    } else {
+      expandAllBtn.disabled = false;
+      collapseAllBtn.disabled = false;
+    }
+  }
+
+  // Listen for collapse events to update button states
+  document.addEventListener('shown.bs.collapse', updateButtonStates);
+  document.addEventListener('hidden.bs.collapse', updateButtonStates);
+
+  // Initial button state
+  updateButtonStates();
+});
+</script>

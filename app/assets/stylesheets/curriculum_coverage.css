@@ -1,0 +1,314 @@
+/* Curriculum Coverage Analytics Styles */
+
+.curriculum-coverage-page {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+.coverage-summary-card {
+  transition: all 0.3s ease;
+  border: none !important;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.coverage-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.coverage-icon {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  transition: all 0.3s ease;
+}
+
+.coverage-summary-card:hover .coverage-icon {
+  transform: scale(1.1);
+}
+
+.subject-progress-bar {
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #e9ecef;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.subject-progress-bar .progress-bar {
+  transition: width 0.6s ease;
+  border-radius: 6px;
+}
+
+.subject-section {
+  border-left: 4px solid #007bff;
+  padding-left: 20px;
+  margin-bottom: 30px;
+}
+
+.subject-section h6 {
+  font-weight: 600;
+  color: #007bff;
+  margin-bottom: 20px;
+}
+
+.grade-section {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid #e9ecef;
+}
+
+.grade-section h6 {
+  color: #6c757d;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.85rem;
+}
+
+.standard-item {
+  transition: all 0.3s ease;
+}
+
+.standard-item:hover {
+  transform: translateY(-2px);
+}
+
+.standard-item .card {
+  transition: all 0.3s ease;
+  border-width: 2px;
+  height: 100%;
+}
+
+.standard-item .card:hover {
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+.standard-item .card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.standard-item .card-text {
+  flex-grow: 1;
+}
+
+.coverage-filter-buttons {
+  border-radius: 25px;
+  overflow: hidden;
+}
+
+.coverage-filter-buttons .btn {
+  border-radius: 0;
+  border-width: 2px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.coverage-filter-buttons .btn:first-child {
+  border-top-left-radius: 25px;
+  border-bottom-left-radius: 25px;
+}
+
+.coverage-filter-buttons .btn:last-child {
+  border-top-right-radius: 25px;
+  border-bottom-right-radius: 25px;
+}
+
+.coverage-filter-buttons .btn-check:checked + .btn {
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.grade-level-progress {
+  min-width: 80px;
+}
+
+.grade-level-progress .progress {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.coverage-stats-row {
+  background: linear-gradient(45deg, #f8f9fa, #ffffff);
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 10px;
+}
+
+.coverage-stats-row .col-4 {
+  text-align: center;
+  padding: 5px;
+}
+
+.coverage-stats-row .col-4 div {
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.subject-coverage-card {
+  border: none;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.subject-coverage-card:hover {
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.coverage-percentage-badge {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.empty-state i {
+  opacity: 0.5;
+  margin-bottom: 20px;
+}
+
+.empty-state h5 {
+  color: #6c757d;
+  margin-bottom: 15px;
+}
+
+.empty-state p {
+  color: #6c757d;
+  max-width: 400px;
+  margin: 0 auto 30px;
+  line-height: 1.6;
+}
+
+/* Animation for progress bars */
+@keyframes progressAnimation {
+  0% { width: 0%; }
+  100% { width: var(--progress-width); }
+}
+
+.progress-bar {
+  animation: progressAnimation 1s ease-out;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .subject-section {
+    border-left: none;
+    border-top: 4px solid #007bff;
+    padding-left: 0;
+    padding-top: 15px;
+  }
+  
+  .coverage-filter-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .coverage-filter-buttons .btn {
+    border-radius: 0 !important;
+    margin-bottom: 2px;
+  }
+  
+  .coverage-filter-buttons .btn:first-child {
+    border-top-left-radius: 25px !important;
+    border-top-right-radius: 25px !important;
+  }
+  
+  .coverage-filter-buttons .btn:last-child {
+    border-bottom-left-radius: 25px !important;
+    border-bottom-right-radius: 25px !important;
+    margin-bottom: 0;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .grade-section {
+    background: #2d3748;
+    border-color: #4a5568;
+  }
+  
+  .coverage-stats-row {
+    background: linear-gradient(45deg, #2d3748, #4a5568);
+  }
+}
+
+/* Print styles */
+@media print {
+  .coverage-filter-buttons,
+  .btn-group {
+    display: none !important;
+  }
+  
+  .standard-item {
+    break-inside: avoid;
+    margin-bottom: 10px;
+  }
+  
+  .card {
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Accessibility improvements */
+.btn:focus,
+.card:focus {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+.progress-bar {
+  position: relative;
+}
+
+.progress-bar::after {
+  content: attr(aria-valuenow) '%';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+/* Loading states */
+.loading-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Tooltip styles */
+.tooltip-inner {
+  background-color: #333;
+  color: white;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+}
+
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
+  border-top-color: #333;
+}

@@ -1,0 +1,209 @@
+<div class="table-responsive">
+  <table class="calendar-table">
+    <!-- Week Header -->
+    <thead>
+      <tr>
+        <th class="time-header"></th>
+        <% (@start_date..@end_date).each do |date| %>
+          <th class="day-header">
+            <div class="day-header-content">
+              <div class="day-name"><%= date.strftime('%a') %></div>
+              <div class="day-number <%= 'today' if date == Date.current %>">
+                <%= date.strftime('%d') %>
+              </div>
+            </div>
+          </th>
+        <% end %>
+      </tr>
+    </thead>
+
+    <!-- Week Body -->
+    <tbody>
+      <% (8..17).each do |hour| %>
+        <!-- Full hour slot -->
+        <tr class="time-row">
+          <td class="time-cell">
+            <div class="time-label"><%= sprintf('%02d:00', hour) %></div>
+          </td>
+          <% (@start_date..@end_date).each do |date| %>
+            <td class="day-cell" data-date="<%= date.strftime('%Y-%m-%d') %>" data-hour="<%= hour %>">
+              <div class="time-slot droppable"
+                   data-date="<%= date.strftime('%Y-%m-%d') %>"
+                   data-time="<%= sprintf('%02d:00', hour) %>">
+
+                <!-- Check if this slot should show a lesson or be part of a multi-hour lesson -->
+                <%
+                  # Find lessons that start EXACTLY at this hour AND minute (00)
+                  lessons_starting_here = @scheduled_lessons.select do |schedule|
+                    schedule.scheduled_date == date &&
+                    schedule.start_time.hour == hour &&
+                    schedule.start_time.min == 0
+                  end
+
+                  # Check if this slot is occupied by a lesson that started earlier
+                  occupied_by_earlier_lesson = @scheduled_lessons.any? do |schedule|
+                    schedule.scheduled_date == date &&
+                    schedule.start_time.hour < hour &&
+                    schedule.end_time.hour > hour
+                  end
+                %>
+
+                <% if lessons_starting_here.any? %>
+                  <% lessons_starting_here.each do |schedule| %>
+                    <%
+                      # Calculate exact duration in minutes
+                      start_datetime = Time.parse("#{schedule.scheduled_date} #{schedule.start_time}")
+                      end_datetime = Time.parse("#{schedule.scheduled_date} #{schedule.end_time}")
+                      duration_minutes = ((end_datetime - start_datetime) / 1.minute).to_i
+
+                      # Calculate height and positioning like JavaScript does
+                      number_of_slots = (duration_minutes / 30.0).ceil
+                      if number_of_slots > 1
+                        # Multi-slot lessons: calculate total height spanning slots
+                        height_px = (number_of_slots * 60) - 8 # Account for padding/borders
+                        positioning_style = "position: absolute; top: 2px; left: 2px; right: 2px; z-index: 15;"
+                      else
+                        # Single slot lessons
+                        height_px = duration_minutes - 4
+                        positioning_style = "position: relative; z-index: 10;"
+                      end
+                    %>
+                    <% subject_class = schedule.lesson_plan.subject.name.downcase.gsub(/[^a-z0-9]/, '-') %>
+                    <div class="scheduled-lesson multi-hour draggable-scheduled-lesson subject-<%= subject_class %>"
+                         data-schedule-id="<%= schedule.id %>"
+                         data-lesson-id="<%= schedule.lesson_plan.id %>"
+                         data-lesson-title="<%= schedule.lesson_plan.title %>"
+                         data-lesson-duration="<%= schedule.lesson_plan.duration %>"
+                         data-lesson-subject="<%= schedule.lesson_plan.subject.name %>"
+                         data-grade-level="<%= schedule.lesson_plan.grade_level.level %>"
+                         draggable="true"
+                         style="height: <%= height_px %>px; <%= positioning_style %>">
+                      <div class="lesson-content">
+                        <div class="lesson-title"><%= truncate(schedule.lesson_plan.title, length: 25) %></div>
+                        <div class="lesson-meta">
+                          <span class="badge bg-primary"><%= schedule.lesson_plan.subject.name %></span>
+                          <small class="text-muted d-block"><%= schedule.time_range %></small>
+                        </div>
+                      </div>
+                      <div class="lesson-actions">
+                        <button type="button" class="btn btn-sm btn-outline-light edit-lesson"
+                                data-schedule-id="<%= schedule.id %>"
+                                title="Edit lesson">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-light remove-lesson"
+                                data-schedule-id="<%= schedule.id %>"
+                                title="Remove lesson">
+                          <i class="fas fa-times"></i>
+                        </button>
+                      </div>
+                    </div>
+                  <% end %>
+                <% elsif occupied_by_earlier_lesson %>
+                  <!-- This slot is occupied by a lesson that started earlier, so it's not droppable -->
+                  <div class="occupied-slot"></div>
+                <% else %>
+                  <!-- Empty slot available for dropping -->
+                  <div class="empty-time-slot"></div>
+                <% end %>
+              </div>
+            </td>
+          <% end %>
+        </tr>
+
+        <!-- Half hour slot -->
+        <tr class="time-row half-hour">
+          <td class="time-cell">
+            <div class="time-label half-hour-label"><%= sprintf('%02d:30', hour) %></div>
+          </td>
+          <% (@start_date..@end_date).each do |date| %>
+            <td class="day-cell" data-date="<%= date.strftime('%Y-%m-%d') %>" data-hour="<%= hour %>" data-half="true">
+              <div class="time-slot droppable half-hour-slot"
+                   data-date="<%= date.strftime('%Y-%m-%d') %>"
+                   data-time="<%= sprintf('%02d:30', hour) %>">
+
+                <!-- Check for lessons starting at this half-hour -->
+                <%
+                  # Find lessons that start EXACTLY at this half-hour (hour:30)
+                  lessons_starting_here = @scheduled_lessons.select do |schedule|
+                    schedule.scheduled_date == date &&
+                    schedule.start_time.hour == hour &&
+                    schedule.start_time.min == 30
+                  end
+
+                  # Check if this slot is occupied by a lesson that started earlier
+                  occupied_by_earlier_lesson = @scheduled_lessons.any? do |schedule|
+                    schedule.scheduled_date == date &&
+                    ((schedule.start_time.hour < hour) ||
+                     (schedule.start_time.hour == hour && schedule.start_time.min == 0)) &&
+                    ((schedule.end_time.hour > hour) ||
+                     (schedule.end_time.hour == hour && schedule.end_time.min > 30))
+                  end
+                %>
+
+                <% if lessons_starting_here.any? %>
+                  <% lessons_starting_here.each do |schedule| %>
+                    <%
+                      # Calculate exact duration in minutes
+                      start_datetime = Time.parse("#{schedule.scheduled_date} #{schedule.start_time}")
+                      end_datetime = Time.parse("#{schedule.scheduled_date} #{schedule.end_time}")
+                      duration_minutes = ((end_datetime - start_datetime) / 1.minute).to_i
+
+                      # Calculate height and positioning like JavaScript does
+                      number_of_slots = (duration_minutes / 30.0).ceil
+                      if number_of_slots > 1
+                        # Multi-slot lessons: calculate total height spanning slots
+                        height_px = (number_of_slots * 60) - 8 # Account for padding/borders
+                        positioning_style = "position: absolute; top: 2px; left: 2px; right: 2px; z-index: 15;"
+                      else
+                        # Single slot lessons
+                        height_px = duration_minutes - 4
+                        positioning_style = "position: relative; z-index: 10;"
+                      end
+                    %>
+                    <% subject_class = schedule.lesson_plan.subject.name.downcase.gsub(/[^a-z0-9]/, '-') %>
+                    <div class="scheduled-lesson multi-hour draggable-scheduled-lesson subject-<%= subject_class %>"
+                         data-schedule-id="<%= schedule.id %>"
+                         data-lesson-id="<%= schedule.lesson_plan.id %>"
+                         data-lesson-title="<%= schedule.lesson_plan.title %>"
+                         data-lesson-duration="<%= schedule.lesson_plan.duration %>"
+                         data-lesson-subject="<%= schedule.lesson_plan.subject.name %>"
+                         data-grade-level="<%= schedule.lesson_plan.grade_level.level %>"
+                         draggable="true"
+                         style="height: <%= height_px %>px; <%= positioning_style %>">
+                      <div class="lesson-content">
+                        <div class="lesson-title"><%= truncate(schedule.lesson_plan.title, length: 25) %></div>
+                        <div class="lesson-meta">
+                          <span class="badge bg-primary"><%= schedule.lesson_plan.subject.name %></span>
+                          <small class="text-muted d-block"><%= schedule.time_range %></small>
+                        </div>
+                      </div>
+                      <div class="lesson-actions">
+                        <button type="button" class="btn btn-sm btn-outline-light edit-lesson"
+                                data-schedule-id="<%= schedule.id %>"
+                                title="Edit lesson">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-light remove-lesson"
+                                data-schedule-id="<%= schedule.id %>"
+                                title="Remove lesson">
+                          <i class="fas fa-times"></i>
+                        </button>
+                      </div>
+                    </div>
+                  <% end %>
+                <% elsif occupied_by_earlier_lesson %>
+                  <!-- This slot is occupied by a lesson that started earlier, so it's not droppable -->
+                  <div class="occupied-slot"></div>
+                <% else %>
+                  <!-- Empty slot available for dropping -->
+                  <div class="empty-time-slot"></div>
+                <% end %>
+              </div>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

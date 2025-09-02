@@ -1,0 +1,49 @@
+/* User Settings Page Styles */
+
+.subscription-card {
+  transition: all 0.3s ease;
+}
+
+.subscription-card:hover {
+  transform: translateY(-2px);
+}
+
+.stats-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.danger-zone {
+  border-left: 4px solid #dc3545;
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+  opacity: 0.65;
+  transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+}
+
+.progress {
+  border-radius: 10px;
+}
+
+.progress-bar {
+  border-radius: 10px;
+}
+
+.card-header.bg-warning {
+  background: linear-gradient(135deg, #ffc107, #fd7e14) !important;
+}
+
+.card-header.bg-success {
+  background: linear-gradient(135deg, #28a745, #20c997) !important;
+}
+
+.card-header.bg-info {
+  background: linear-gradient(135deg, #17a2b8, #6f42c1) !important;
+}
+
+.card-header.bg-danger {
+  background: linear-gradient(135deg, #dc3545, #fd7e14) !important;
+}

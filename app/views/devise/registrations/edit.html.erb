@@ -1,0 +1,292 @@
+<% content_for :title, "Account Settings - Lesson Blueprint" %>
+
+<!-- Header -->
+<div class="dashboard-header">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+      <div class="col">
+        <h1 class="dashboard-title">Account settings</h1>
+        <p class="dashboard-subtitle">Manage your profile and account preferences</p>
+      </div>
+      <div class="col-auto">
+        <%= link_to dashboard_path, class: "btn btn-outline-secondary" do %>
+          <i class="fas fa-arrow-left me-2"></i>Back to dashboard
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid py-4" style="min-height: calc(100vh - 200px);">
+
+  <div class="row g-3">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- Profile Information -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">Profile information</h3>
+          <p class="content-card-subtitle">Update your personal details</p>
+        </div>
+        <div class="content-card-body">
+          <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: 'needs-validation', novalidate: true }) do |f| %>
+            <%= render "devise/shared/error_messages", resource: resource %>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <%= f.label :first_name, "First name", class: "metric-label d-block mb-2" %>
+                <%= f.text_field :first_name, class: "form-control", required: true %>
+                <div class="invalid-feedback">Please enter your first name.</div>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :last_name, "Last name", class: "metric-label d-block mb-2" %>
+                <%= f.text_field :last_name, class: "form-control", required: true %>
+                <div class="invalid-feedback">Please enter your last name.</div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <%= f.label :email, "Email address", class: "metric-label d-block mb-2" %>
+                <%= f.email_field :email, class: "form-control", autocomplete: "email", required: true %>
+                <div class="invalid-feedback">Please enter a valid email address.</div>
+                <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+                  <div class="form-text text-warning mt-2">
+                    <i class="fas fa-clock me-1"></i>
+                    Currently waiting confirmation for: <%= resource.unconfirmed_email %>
+                  </div>
+                <% end %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :role, "Role", class: "metric-label d-block mb-2" %>
+                <%= f.select :role,
+                    options_for_select([
+                      ['Teacher', 'teacher'],
+                      ['Administrator', 'administrator'],
+                      ['Curriculum Coordinator', 'coordinator'],
+                      ['Substitute Teacher', 'substitute']
+                    ], resource.role),
+                    { prompt: "Select your role" },
+                    { class: "form-select" } %>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <%= f.label :school, "School or institution", class: "metric-label d-block mb-2" %>
+                <%= f.text_field :school, class: "form-control", placeholder: "Your school or institution" %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :region, "Curriculum region", class: "metric-label d-block mb-2" %>
+                <%= f.select :region,
+                    options_for_select([
+                      ['Common Core', 'common_core'],
+                      ['Texas TEKS', 'texas'],
+                      ['California Standards', 'california'],
+                      ['New York State', 'new_york'],
+                      ['Florida Standards', 'florida'],
+                      ['Other', 'other']
+                    ], resource.region),
+                    { prompt: "Select your region" },
+                    { class: "form-select" } %>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <%= f.label :bio, "Bio", class: "metric-label d-block mb-2" %>
+              <%= f.text_area :bio, class: "form-control", rows: 3, placeholder: "Tell us about your teaching experience and interests..." %>
+              <div class="form-text text-muted mt-2">This will be visible to other educators when you share lesson plans.</div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <%= f.label :teaching_subjects, "Teaching subjects", class: "metric-label d-block mb-2" %>
+                <%= f.text_field :teaching_subjects, class: "form-control", placeholder: "e.g., Mathematics, Science, English" %>
+                <div class="form-text text-muted mt-2">Separate multiple subjects with commas.</div>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :years_experience, "Years of experience", class: "metric-label d-block mb-2" %>
+                <%= f.number_field :years_experience, class: "form-control", min: 0, max: 50, placeholder: "Years of teaching experience" %>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <%= f.submit "Update profile", class: "btn btn-primary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Password Section -->
+      <div class="content-card">
+        <div class="content-card-header">
+          <h3 class="content-card-title">Change password</h3>
+          <p class="content-card-subtitle">Update your account password</p>
+        </div>
+        <div class="content-card-body">
+          <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: 'needs-validation', novalidate: true }) do |f| %>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <%= f.label :password, "New password", class: "metric-label d-block mb-2" %>
+                <%= f.password_field :password, class: "form-control", autocomplete: "new-password" %>
+                <div class="form-text text-muted mt-2">
+                  Leave blank if you don't want to change it.
+                  <% if @minimum_password_length %>
+                    Minimum <%= @minimum_password_length %> characters.
+                  <% end %>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :password_confirmation, "Confirm new password", class: "metric-label d-block mb-2" %>
+                <%= f.password_field :password_confirmation, class: "form-control", autocomplete: "new-password" %>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <%= f.label :current_password, "Current password", class: "metric-label d-block mb-2" %>
+              <%= f.password_field :current_password, class: "form-control", autocomplete: "current-password", required: true %>
+              <div class="form-text text-muted mt-2">We need your current password to confirm changes.</div>
+              <div class="invalid-feedback">Please enter your current password.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <%= f.submit "Update password", class: "btn btn-primary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Profile Summary -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">Profile summary</h3>
+          <p class="content-card-subtitle">Your account overview</p>
+        </div>
+        <div class="content-card-body text-center py-3">
+          <img src="<%= current_user.avatar_url(60) %>" alt="<%= current_user.full_name %>" class="rounded-circle mb-2" width="60" height="60">
+          <h6 class="mb-1"><%= current_user.full_name %></h6>
+          <p class="text-muted mb-2 small"><%= current_user.role.humanize %></p>
+          <span class="badge <%= current_user.subscription_plan == 'free' ? 'bg-light text-dark' : 'bg-primary' %> small">
+            <% if current_user.subscription_plan == 'free' %>
+              <i class="fas fa-star me-1"></i>Free plan
+            <% else %>
+              <i class="fas fa-crown me-1"></i><%= current_user.subscription_plan.humanize %> plan
+            <% end %>
+          </span>
+        </div>
+      </div>
+
+      <!-- Subscription Status -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">Subscription</h3>
+          <p class="content-card-subtitle">Plan details and usage</p>
+        </div>
+        <div class="content-card-body">
+          <% if current_user.subscription_plan == 'free' %>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="metric-label">Lessons used</span>
+              <span class="fw-medium"><%= current_user.lesson_plans.count %> of 5</span>
+            </div>
+            <div class="progress mb-3" style="height: 8px;">
+              <div class="progress-bar bg-primary" style="width: <%= (current_user.lesson_plans.count / 5.0 * 100).round %>%"></div>
+            </div>
+            <p class="text-muted mb-3">Upgrade to Pro for unlimited lessons and advanced features.</p>
+            <%= link_to billing_path, class: "btn btn-primary w-100" do %>
+              <i class="fas fa-crown me-2"></i>Upgrade to Pro
+            <% end %>
+          <% else %>
+            <div class="text-center py-3">
+              <i class="fas fa-crown fa-2x text-primary mb-3"></i>
+              <h6 class="text-primary mb-2">Pro Plan Active</h6>
+              <p class="text-muted mb-3">You have unlimited access to all features!</p>
+              <% if current_user.active_subscription %>
+                <p class="small text-muted mb-0">
+                  <i class="fas fa-calendar me-1"></i>
+                  Renews on <%= current_user.active_subscription.ends_at.strftime("%B %d, %Y") %>
+                </p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Account Stats -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">Statistics</h3>
+          <p class="content-card-subtitle">Your teaching activity</p>
+        </div>
+        <div class="content-card-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="text-center">
+                <div class="metric-value text-primary"><%= current_user.total_lesson_plans %></div>
+                <div class="metric-label">Total lessons</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="text-center">
+                <div class="metric-value text-success"><%= current_user.lesson_plans_this_month %></div>
+                <div class="metric-label">This month</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="text-center">
+                <div class="metric-value text-warning"><%= current_user.average_lesson_rating %></div>
+                <div class="metric-label">Avg rating</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="text-center">
+                <div class="metric-value text-info"><%= current_user.lesson_plans.where(public: true).count %></div>
+                <div class="metric-label">Public lessons</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="content-card border-danger">
+        <div class="content-card-header">
+          <h3 class="content-card-title text-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>Danger zone
+          </h3>
+          <p class="content-card-subtitle">Irreversible account actions</p>
+        </div>
+        <div class="content-card-body">
+          <p class="text-muted mb-3">Once you delete your account, there is no going back. Please be certain.</p>
+
+          <%= button_to registration_path(resource_name),
+              method: :delete,
+              class: "btn btn-outline-danger w-100",
+              data: {
+                "turbo-confirm": "Are you absolutely sure? This action cannot be undone and will permanently delete all your lesson plans."
+              } do %>
+            <i class="fas fa-trash me-2"></i>Delete account
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Form validation
+  const forms = document.querySelectorAll('.needs-validation');
+  Array.from(forms).forEach(form => {
+    form.addEventListener('submit', event => {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    });
+  });
+});
+</script>

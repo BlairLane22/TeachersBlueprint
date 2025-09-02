@@ -1,0 +1,336 @@
+<% content_for :title, "My Subscription - Lesson Blueprint" %>
+
+<!-- Header -->
+<div class="dashboard-header">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+      <div class="col">
+        <h1 class="dashboard-title">My Subscription</h1>
+        <p class="dashboard-subtitle">Manage your plan and track your usage</p>
+      </div>
+      <div class="col-auto">
+        <%= link_to dashboard_path, class: "btn btn-outline-secondary me-2" do %>
+          <i class="fas fa-arrow-left me-2"></i>Back to dashboard
+        <% end %>
+        <% if current_user.subscription_plan == 'free' %>
+          <%= link_to billing_path, class: "btn btn-primary" do %>
+            <i class="fas fa-crown me-2"></i>Upgrade to Pro
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid py-4" style="min-height: calc(100vh - 200px);">
+
+  <div class="row g-3">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- Current Plan -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <% if current_user.subscription_plan == 'free' %>
+              <i class="fas fa-star text-warning me-2"></i>Free Plan
+            <% else %>
+              <i class="fas fa-crown text-primary me-2"></i><%= current_user.subscription_plan.humanize %> Plan
+            <% end %>
+          </h3>
+          <p class="content-card-subtitle">Your current subscription details</p>
+        </div>
+        <div class="content-card-body">
+          <% if @current_subscription %>
+            <div class="row g-4">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="metric-label">Plan Type</span>
+                    <span class="fw-medium"><%= @current_subscription.plan_type.humanize %></span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="metric-label">Status</span>
+                    <span class="badge <%= @current_subscription.active? ? 'bg-success' : 'bg-danger' %>">
+                      <%= @current_subscription.status.humanize %>
+                    </span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="metric-label">Started</span>
+                    <span class="fw-medium"><%= @current_subscription.starts_at.strftime('%B %d, %Y') %></span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="metric-label">Next Billing</span>
+                    <span class="fw-medium"><%= @current_subscription.ends_at.strftime('%B %d, %Y') %></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="metric-label">Lessons This Month</span>
+                    <span class="metric-value text-primary"><%= current_user.lesson_plans_this_month %></span>
+                  </div>
+
+                  <% if current_user.subscription_plan == 'free' %>
+                    <div class="progress mb-2" style="height: 6px;">
+                      <div class="progress-bar bg-primary"
+                           style="width: <%= [current_user.lesson_plans.count / 5.0 * 100, 100].min %>%"></div>
+                    </div>
+                    <div class="small text-muted">
+                      <%= current_user.lesson_plans.count %> of 5 lessons used
+                    </div>
+                  <% else %>
+                    <div class="small text-success">
+                      <i class="fas fa-infinity me-1"></i>Unlimited lessons
+                    </div>
+                  <% end %>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="metric-label">Public Lessons</span>
+                  <span class="metric-value text-success"><%= current_user.lesson_plans.where(public: true).count %></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="metric-label">Average Rating</span>
+                  <span class="metric-value text-warning">
+                    <% if current_user.average_lesson_rating > 0 %>
+                      <i class="fas fa-star me-1"></i><%= current_user.average_lesson_rating %>/5
+                    <% else %>
+                      No ratings yet
+                    <% end %>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <% if @current_subscription && @current_subscription.plan_type != 'free' %>
+              <hr class="my-3">
+              <div class="d-flex gap-2">
+                <%= link_to billing_path, class: "btn btn-outline-primary" do %>
+                  <i class="fas fa-credit-card me-1"></i> Manage Billing
+                <% end %>
+
+                <%= link_to cancel_subscription_path(@current_subscription),
+                            method: :patch,
+                            confirm: "Are you sure you want to cancel your subscription? You'll be downgraded to the free plan.",
+                            class: "btn btn-outline-danger" do %>
+                  <i class="fas fa-times me-1"></i> Cancel Subscription
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="text-center py-4">
+              <div class="mb-3">
+                <i class="fas fa-star fa-2x text-warning"></i>
+              </div>
+              <h5 class="mb-2">Free Plan Active</h5>
+              <p class="text-muted mb-3">Get started with basic lesson planning features</p>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="metric-label">Lessons Used</span>
+                  <span class="fw-medium"><%= current_user.lesson_plans.count %> of 5</span>
+                </div>
+                <div class="progress mb-2" style="height: 6px;">
+                  <div class="progress-bar bg-primary"
+                       style="width: <%= [current_user.lesson_plans.count / 5.0 * 100, 100].min %>%"></div>
+                </div>
+              </div>
+
+              <%= link_to billing_path, class: "btn btn-primary" do %>
+                <i class="fas fa-crown me-2"></i>Upgrade to Pro
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Usage Analytics -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-chart-bar text-primary me-2"></i>Usage Analytics
+          </h3>
+          <p class="content-card-subtitle">Your teaching activity overview</p>
+        </div>
+        <div class="content-card-body">
+          <div class="row g-3">
+            <div class="col-6 col-md-3">
+              <div class="text-center">
+                <div class="metric-value text-primary"><%= current_user.total_lesson_plans %></div>
+                <div class="metric-label">Total Lessons</div>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <div class="text-center">
+                <div class="metric-value text-success"><%= current_user.lesson_plans.where(public: true).count %></div>
+                <div class="metric-label">Public Lessons</div>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <div class="text-center">
+                <div class="metric-value text-warning"><%= current_user.lesson_plans_this_month %></div>
+                <div class="metric-label">This Month</div>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <div class="text-center">
+                <div class="metric-value text-info"><%= current_user.lesson_plans_this_week %></div>
+                <div class="metric-label">This Week</div>
+              </div>
+            </div>
+          </div>
+
+          <% if current_user.favorite_subject %>
+            <div class="alert alert-light mt-3 mb-0">
+              <i class="fas fa-trophy text-warning me-2"></i>
+              <strong>Most Created Subject:</strong> <%= current_user.favorite_subject %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Quick Actions -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-bolt text-primary me-2"></i>Quick Actions
+          </h3>
+          <p class="content-card-subtitle">Common tasks</p>
+        </div>
+        <div class="content-card-body">
+          <div class="d-grid gap-2">
+            <%= link_to new_lesson_plan_path, class: "btn btn-primary" do %>
+              <i class="fas fa-plus me-2"></i>Create New Lesson
+            <% end %>
+
+            <%= link_to lesson_plans_path, class: "btn btn-outline-primary" do %>
+              <i class="fas fa-book me-2"></i>View My Lessons
+            <% end %>
+
+            <%= link_to library_path, class: "btn btn-outline-primary" do %>
+              <i class="fas fa-library me-2"></i>Browse Library
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan Benefits -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-check-circle text-success me-2"></i>Plan Benefits
+          </h3>
+          <p class="content-card-subtitle">What's included in your plan</p>
+        </div>
+        <div class="content-card-body">
+          <%
+            plan_features = case current_user.subscription_plan
+            when 'free'
+              ['5 lesson plans total', 'Basic templates', 'PDF export', 'Public library access']
+            when 'pro'
+              ['Unlimited lesson plans', 'All templates', 'Advanced AI features', 'Priority support', 'Private lessons', 'Curriculum alignment']
+            when 'team'
+              ['Everything in Pro', 'Team collaboration', 'Admin dashboard', 'Usage analytics', 'Custom branding']
+            else
+              ['Basic features']
+            end
+          %>
+          <ul class="list-unstyled mb-0">
+            <% plan_features.each do |feature| %>
+              <li class="mb-2 d-flex align-items-start">
+                <i class="fas fa-check text-success me-2 mt-1"></i>
+                <span><%= feature %></span>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Support -->
+      <div class="content-card">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-life-ring text-primary me-2"></i>Need Help?
+          </h3>
+          <p class="content-card-subtitle">Get support when you need it</p>
+        </div>
+        <div class="content-card-body">
+          <p class="text-muted mb-3">
+            Have questions about your subscription or need assistance?
+          </p>
+
+          <div class="d-grid gap-2">
+            <a href="mailto:support@lessonblueprint.com" class="btn btn-outline-primary">
+              <i class="fas fa-envelope me-2"></i>Email Support
+            </a>
+
+            <% if current_user.subscription_plan != 'free' %>
+              <button class="btn btn-outline-success">
+                <i class="fas fa-comments me-2"></i>Priority Chat
+              </button>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription History -->
+  <% if current_user.subscriptions.any? %>
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="content-card">
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fas fa-history text-primary me-2"></i>Subscription History
+            </h3>
+            <p class="content-card-subtitle">Your past subscriptions</p>
+          </div>
+          <div class="content-card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Started</th>
+                    <th>Ended</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% current_user.subscriptions.order(created_at: :desc).each do |subscription| %>
+                    <tr>
+                      <td>
+                        <span class="badge <%= subscription.plan_type == 'free' ? 'bg-light text-dark' : 'bg-primary' %>">
+                          <%= subscription.plan_type.humanize %>
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge <%= subscription.status == 'active' ? 'bg-success' : 'bg-secondary' %>">
+                          <%= subscription.status.humanize %>
+                        </span>
+                      </td>
+                      <td><%= subscription.starts_at.strftime('%b %d, %Y') %></td>
+                      <td>
+                        <%= subscription.ends_at.strftime('%b %d, %Y') if subscription.ends_at %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

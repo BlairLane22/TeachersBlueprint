@@ -1,0 +1,178 @@
+<% content_for :title, "Profile Settings" %>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h2 mb-1">Profile Settings</h1>
+          <p class="text-muted mb-0">Manage your account information and preferences</p>
+        </div>
+        <%= link_to dashboard_path, class: "btn btn-outline-secondary" do %>
+          <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        <% end %>
+      </div>
+
+      <div class="row">
+        <!-- Profile Form -->
+        <div class="col-lg-8">
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="card-title mb-0">
+                <i class="fas fa-user me-2"></i>Personal Information
+              </h5>
+            </div>
+            <div class="card-body">
+              <%= form_with model: @user, url: dashboard_profile_path, method: :patch, local: true, class: "needs-validation", novalidate: true do |form| %>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <%= form.label :first_name, class: "form-label" %>
+                    <%= form.text_field :first_name, class: "form-control #{'is-invalid' if @user.errors[:first_name].any?}", required: true %>
+                    <% if @user.errors[:first_name].any? %>
+                      <div class="invalid-feedback">
+                        <%= @user.errors[:first_name].first %>
+                      </div>
+                    <% end %>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <%= form.label :last_name, class: "form-label" %>
+                    <%= form.text_field :last_name, class: "form-control #{'is-invalid' if @user.errors[:last_name].any?}", required: true %>
+                    <% if @user.errors[:last_name].any? %>
+                      <div class="invalid-feedback">
+                        <%= @user.errors[:last_name].first %>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <%= form.label :email, class: "form-label" %>
+                  <%= form.email_field :email, class: "form-control #{'is-invalid' if @user.errors[:email].any?}", required: true %>
+                  <% if @user.errors[:email].any? %>
+                    <div class="invalid-feedback">
+                      <%= @user.errors[:email].first %>
+                    </div>
+                  <% end %>
+                </div>
+
+                <div class="mb-3">
+                  <%= form.label :bio, "Bio", class: "form-label" %>
+                  <%= form.text_area :bio, class: "form-control", rows: 3, placeholder: "Tell us about yourself and your teaching experience..." %>
+                  <div class="form-text">Share your teaching philosophy, experience, or interests.</div>
+                </div>
+
+                <div class="mb-3">
+                  <%= form.label :years_experience, "Years of Teaching Experience", class: "form-label" %>
+                  <%= form.number_field :years_experience, class: "form-control", min: 0, max: 50 %>
+                </div>
+
+                <div class="mb-4">
+                  <%= form.label :teaching_subjects, "Teaching Subjects", class: "form-label" %>
+                  <div class="form-text mb-2">Select the subjects you teach (hold Ctrl/Cmd to select multiple)</div>
+                  <%= form.select :teaching_subjects, 
+                      options_for_select([
+                        ['Mathematics', 'Mathematics'],
+                        ['Science', 'Science'],
+                        ['English Language Arts', 'English Language Arts'],
+                        ['Social Studies', 'Social Studies'],
+                        ['History', 'History'],
+                        ['Art', 'Art'],
+                        ['Music', 'Music'],
+                        ['Physical Education', 'Physical Education'],
+                        ['Foreign Language', 'Foreign Language'],
+                        ['Computer Science', 'Computer Science'],
+                        ['Special Education', 'Special Education']
+                      ], @user.teaching_subjects_array),
+                      { include_blank: false },
+                      { class: "form-select", multiple: true, size: 6 } %>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                  <%= form.submit "Update Profile", class: "btn btn-primary" %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Stats Sidebar -->
+        <div class="col-lg-4">
+          <!-- Avatar Card -->
+          <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+              <img src="<%= @user.avatar_url(100) %>" alt="<%= @user.full_name %>" class="rounded-circle mb-3" width="100" height="100">
+              <h5 class="card-title"><%= @user.full_name %></h5>
+              <p class="text-muted mb-2"><%= @user.role.humanize %></p>
+              <span class="badge bg-<%= @user.subscription_plan == 'free' ? 'secondary' : 'primary' %>">
+                <%= @user.subscription_plan.upcase %> Plan
+              </span>
+            </div>
+          </div>
+
+          <!-- Stats Card -->
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h6 class="card-title mb-0">
+                <i class="fas fa-chart-bar me-2"></i>Your Stats
+              </h6>
+            </div>
+            <div class="card-body">
+              <div class="row text-center">
+                <div class="col-6 mb-3">
+                  <div class="h4 text-primary mb-0"><%= @profile_stats[:total_lessons] %></div>
+                  <small class="text-muted">Lessons Created</small>
+                </div>
+                <div class="col-6 mb-3">
+                  <div class="h4 text-warning mb-0"><%= @profile_stats[:total_ratings] %></div>
+                  <small class="text-muted">Ratings Received</small>
+                </div>
+                <div class="col-12 mb-3">
+                  <div class="h4 text-success mb-0">
+                    <i class="fas fa-star"></i> <%= @profile_stats[:average_rating] || '0.0' %>
+                  </div>
+                  <small class="text-muted">Average Rating</small>
+                </div>
+              </div>
+
+              <hr>
+
+              <div class="small text-muted">
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Member since:</span>
+                  <span><%= @profile_stats[:member_since].strftime("%B %Y") %></span>
+                </div>
+                <% if @profile_stats[:last_active] %>
+                  <div class="d-flex justify-content-between">
+                    <span>Last active:</span>
+                    <span><%= time_ago_in_words(@profile_stats[:last_active]) %> ago</span>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Bootstrap form validation
+  (function() {
+    'use strict';
+    window.addEventListener('load', function() {
+      var forms = document.getElementsByClassName('needs-validation');
+      var validation = Array.prototype.filter.call(forms, function(form) {
+        form.addEventListener('submit', function(event) {
+          if (form.checkValidity() === false) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          form.classList.add('was-validated');
+        }, false);
+      });
+    }, false);
+  })();
+</script>

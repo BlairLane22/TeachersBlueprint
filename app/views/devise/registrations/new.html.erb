@@ -1,0 +1,187 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center py-4">
+          <h2 class="h3 mb-1">
+            <i class="fas fa-user-plus me-2"></i>
+            Join Lesson Blueprint
+          </h2>
+          <% if @selected_plan == 'pro' %>
+            <p class="mb-0 opacity-75">Start your Pro trial today</p>
+            <div class="badge bg-warning text-dark mt-2">
+              <i class="fas fa-crown me-1"></i>Pro Plan Selected
+            </div>
+          <% else %>
+            <p class="mb-0 opacity-75">Start creating amazing lesson plans today</p>
+          <% end %>
+        </div>
+
+        <div class="card-body p-4">
+          <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "needs-validation", novalidate: true }) do |f| %>
+            <%= render "devise/shared/error_messages", resource: resource %>
+            <%= hidden_field_tag :plan, @selected_plan %>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <%= f.label :first_name, class: "form-label fw-bold" %>
+                <%= f.text_field :first_name,
+                    class: "form-control",
+                    autofocus: true,
+                    autocomplete: "given-name",
+                    required: true %>
+                <div class="invalid-feedback">Please enter your first name.</div>
+              </div>
+
+              <div class="col-md-6">
+                <%= f.label :last_name, class: "form-label fw-bold" %>
+                <%= f.text_field :last_name,
+                    class: "form-control",
+                    autocomplete: "family-name",
+                    required: true %>
+                <div class="invalid-feedback">Please enter your last name.</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :email, class: "form-label fw-bold" %>
+              <%= f.email_field :email,
+                  class: "form-control",
+                  autocomplete: "email",
+                  required: true %>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <%= f.label :role, class: "form-label fw-bold" %>
+                <%= f.select :role,
+                    options_for_select([['Teacher', 'teacher'], ['Administrator', 'admin']], 'teacher'),
+                    {},
+                    { class: 'form-select', required: true } %>
+                <div class="invalid-feedback">Please select your role.</div>
+              </div>
+
+              <div class="col-md-6">
+                <%= f.label :region, "Curriculum Region", class: "form-label fw-bold" %>
+                <%= f.select :region,
+                    options_for_select(CurriculumStandardsService.available_regions, 'common_core'),
+                    {},
+                    { class: "form-select" } %>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :school, "School/Institution", class: "form-label fw-bold" %>
+              <%= f.text_field :school,
+                  class: "form-control",
+                  autocomplete: "organization",
+                  placeholder: "e.g., Lincoln Elementary School" %>
+              <div class="form-text">Optional: Help us connect you with colleagues</div>
+            </div>
+
+            <div class="mb-3">
+              <%= f.label :password, class: "form-label fw-bold" %>
+              <% if @minimum_password_length %>
+                <small class="text-muted">(<%= @minimum_password_length %> characters minimum)</small>
+              <% end %>
+              <%= f.password_field :password,
+                  class: "form-control",
+                  autocomplete: "new-password",
+                  required: true %>
+              <div class="invalid-feedback">Password must be at least <%= @minimum_password_length %> characters.</div>
+            </div>
+
+            <div class="mb-4">
+              <%= f.label :password_confirmation, "Confirm Password", class: "form-label fw-bold" %>
+              <%= f.password_field :password_confirmation,
+                  class: "form-control",
+                  autocomplete: "new-password",
+                  required: true %>
+              <div class="invalid-feedback">Passwords must match.</div>
+            </div>
+
+            <div class="d-grid mb-3">
+              <%= f.submit "Create My Account", class: "btn btn-primary btn-lg" %>
+            </div>
+
+            <div class="text-center">
+              <small class="text-muted">
+                By signing up, you agree to our Terms of Service and Privacy Policy
+              </small>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="card-footer bg-light text-center py-3">
+          <%= render "devise/shared/links" %>
+        </div>
+      </div>
+
+      <!-- Benefits Sidebar -->
+      <div class="mt-4">
+        <div class="card border-success">
+          <div class="card-header bg-success text-white text-center">
+            <h6 class="mb-0">
+              <i class="fas fa-gift me-2"></i>
+              What You Get Free
+            </h6>
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled mb-0">
+              <li class="mb-2">
+                <i class="fas fa-check text-success me-2"></i>
+                5 AI-generated lesson plans per month
+              </li>
+              <li class="mb-2">
+                <i class="fas fa-check text-success me-2"></i>
+                Access to public lesson library
+              </li>
+              <li class="mb-2">
+                <i class="fas fa-check text-success me-2"></i>
+                Basic export options (PDF, DOCX)
+              </li>
+              <li class="mb-2">
+                <i class="fas fa-check text-success me-2"></i>
+                Curriculum alignment for your region
+              </li>
+              <li class="mb-0">
+                <i class="fas fa-check text-success me-2"></i>
+                Community sharing and collaboration
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Form validation
+  const form = document.querySelector('.needs-validation');
+  form.addEventListener('submit', function(event) {
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    form.classList.add('was-validated');
+  });
+
+  // Password confirmation validation
+  const password = document.getElementById('user_password');
+  const passwordConfirmation = document.getElementById('user_password_confirmation');
+
+  function validatePasswordMatch() {
+    if (password.value !== passwordConfirmation.value) {
+      passwordConfirmation.setCustomValidity('Passwords do not match');
+    } else {
+      passwordConfirmation.setCustomValidity('');
+    }
+  }
+
+  password.addEventListener('input', validatePasswordMatch);
+  passwordConfirmation.addEventListener('input', validatePasswordMatch);
+});
+</script>

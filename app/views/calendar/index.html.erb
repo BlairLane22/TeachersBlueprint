@@ -1,0 +1,1108 @@
+
+
+<div class="container-fluid pb-5">
+  <!-- Calendar Controls -->
+  <div class="content-card mb-4">
+    <div class="content-card-body">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-3">
+            <!-- View Toggle -->
+            <div class="btn-group" role="group">
+              <%= link_to calendar_path(view: 'day', date: @current_date), 
+                  class: "btn #{'btn-primary' if @view_type == 'day'} #{'btn-outline-primary' if @view_type != 'day'}" do %>
+                <i class="fas fa-calendar-day me-1"></i>Day
+              <% end %>
+              <%= link_to calendar_path(view: 'week', date: @current_date), 
+                  class: "btn #{'btn-primary' if @view_type == 'week'} #{'btn-outline-primary' if @view_type != 'week'}" do %>
+                <i class="fas fa-calendar-week me-1"></i>Week
+              <% end %>
+            </div>
+            
+            <!-- Date Navigation -->
+            <div class="d-flex align-items-center gap-2">
+              <%= link_to calendar_path(view: @view_type, date: @current_date - (@view_type == 'week' ? 7.days : 1.day)), 
+                  class: "btn btn-outline-secondary btn-sm" do %>
+                <i class="fas fa-chevron-left"></i>
+              <% end %>
+              
+              <h5 class="mb-0 mx-3">
+                <% if @view_type == 'week' %>
+                  <%= @start_date.strftime('%b %d') %> - <%= @end_date.strftime('%b %d, %Y') %>
+                <% else %>
+                  <%= @current_date.strftime('%A, %B %d, %Y') %>
+                <% end %>
+              </h5>
+              
+              <%= link_to calendar_path(view: @view_type, date: @current_date + (@view_type == 'week' ? 7.days : 1.day)), 
+                  class: "btn btn-outline-secondary btn-sm" do %>
+                <i class="fas fa-chevron-right"></i>
+              <% end %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 text-end">
+          <div class="d-flex gap-2 justify-content-end">
+            <%= link_to calendar_path(view: @view_type, date: Date.current),
+                class: "btn btn-outline-info" do %>
+              <i class="fas fa-calendar-check me-1"></i>Today
+            <% end %>
+            <%= link_to new_lesson_plan_path, class: "btn btn-primary" do %>
+              <i class="fas fa-plus me-1"></i>Create Lesson
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Calendar View -->
+    <div class="col-lg-9">
+      <div class="content-card">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-calendar text-primary me-2"></i>
+            <%= @view_type.humanize %> View
+          </h3>
+          <p class="content-card-subtitle">Drag lessons from the sidebar to schedule them</p>
+        </div>
+        <div class="content-card-body p-0">
+          <div class="calendar-container">
+            <% if @view_type == 'week' %>
+              <%= render 'week_view' %>
+            <% else %>
+              <%= render 'day_view' %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lesson Plans Sidebar -->
+    <div class="col-lg-3">
+      <div class="content-card">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-book text-success me-2"></i>Your Lessons
+          </h3>
+          <p class="content-card-subtitle">Drag to schedule</p>
+        </div>
+        <div class="content-card-body">
+          <% if @lesson_plans.any? %>
+            <div class="lesson-plans-list">
+              <% @lesson_plans.each do |lesson_plan| %>
+                <div class="draggable-lesson" 
+                     data-lesson-id="<%= lesson_plan.id %>"
+                     data-lesson-title="<%= lesson_plan.title %>"
+                     data-lesson-duration="<%= lesson_plan.duration %>"
+                     data-lesson-subject="<%= lesson_plan.subject.name %>">
+                  <div class="lesson-item">
+                    <div class="lesson-item-header">
+                      <h6 class="lesson-item-title"><%= lesson_plan.title %></h6>
+                      <span class="badge bg-primary"><%= lesson_plan.subject.name %></span>
+                    </div>
+                    <div class="lesson-item-meta">
+                      <small class="text-muted">
+                        <i class="fas fa-clock me-1"></i><%= lesson_plan.duration %> min •
+                        <i class="fas fa-users me-1"></i><%= lesson_plan.grade_level.name %>
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="text-center py-4">
+              <i class="fas fa-book fa-2x text-muted mb-3"></i>
+              <p class="text-muted">No lessons available</p>
+              <%= link_to new_lesson_plan_path, class: "btn btn-primary btn-sm" do %>
+                <i class="fas fa-plus me-1"></i>Create First Lesson
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Subject Colors -->
+      <div class="content-card mt-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-palette text-primary me-2"></i>Subject Colors
+          </h3>
+        </div>
+        <div class="content-card-body">
+          <div class="subject-color-legend">
+            <div class="legend-section mb-3">
+              <div class="legend-title">Core Subjects</div>
+              <div class="legend-items">
+                <div class="legend-item">
+                  <div class="color-box subject-mathematics"></div>
+                  <span>Mathematics</span>
+                </div>
+                <div class="legend-item">
+                  <div class="color-box subject-science"></div>
+                  <span>Science</span>
+                </div>
+                <div class="legend-item">
+                  <div class="color-box subject-english-language-arts"></div>
+                  <span>English Language Arts</span>
+                </div>
+                <div class="legend-item">
+                  <div class="color-box subject-social-studies"></div>
+                  <span>Social Studies</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="legend-section">
+              <div class="legend-title">Enrichment Subjects</div>
+              <div class="legend-items">
+                <div class="legend-item">
+                  <div class="color-box subject-art"></div>
+                  <span>Art</span>
+                </div>
+                <div class="legend-item">
+                  <div class="color-box subject-physical-education"></div>
+                  <span>Physical Education</span>
+                </div>
+                <div class="legend-item">
+                  <div class="color-box subject-technology"></div>
+                  <span>Technology</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar Legend -->
+      <div class="content-card mt-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-info-circle text-info me-2"></i>How to Use
+          </h3>
+        </div>
+        <div class="content-card-body">
+          <div class="calendar-legend">
+            <div class="legend-item">
+              <i class="fas fa-mouse-pointer text-primary me-2"></i>
+              <span>Drag lessons to calendar slots</span>
+            </div>
+            <div class="legend-item">
+              <i class="fas fa-edit text-success me-2"></i>
+              <span>Click scheduled lessons to edit</span>
+            </div>
+            <div class="legend-item">
+              <i class="fas fa-trash text-danger me-2"></i>
+              <span>Right-click to remove</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  initializeDragAndDrop();
+  initializeScheduledLessonActions();
+
+  // Root cause fixed - no automatic cleanup needed
+  // setInterval(debouncedRemoveDuplicates, 30000);
+});
+
+function initializeDragAndDrop() {
+  console.log('Initializing drag and drop...');
+
+  // Make lesson items draggable (from sidebar)
+  const draggableLessons = document.querySelectorAll('.draggable-lesson:not([data-drag-initialized])');
+  console.log('Found draggable lessons:', draggableLessons.length);
+
+  draggableLessons.forEach(lesson => {
+    lesson.draggable = true;
+    // Mark as initialized to prevent duplicate listeners
+    lesson.setAttribute('data-drag-initialized', 'true');
+
+    lesson.addEventListener('dragstart', function(e) {
+      console.log('Drag started for lesson:', this.dataset.lessonTitle);
+      this.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', JSON.stringify({
+        type: 'new-lesson',
+        lessonId: this.dataset.lessonId,
+        lessonTitle: this.dataset.lessonTitle,
+        lessonDuration: this.dataset.lessonDuration,
+        lessonSubject: this.dataset.lessonSubject
+      }));
+    });
+
+    lesson.addEventListener('dragend', function(e) {
+      console.log('Drag ended');
+      this.classList.remove('dragging');
+      // Clear any hover states
+      clearAllDragStates();
+    });
+  });
+
+  // Make scheduled lessons draggable (already on calendar)
+  const scheduledLessons = document.querySelectorAll('.draggable-scheduled-lesson:not([data-drag-initialized])');
+  console.log('Found draggable scheduled lessons:', scheduledLessons.length);
+
+  scheduledLessons.forEach(lesson => {
+    // Mark as initialized to prevent duplicate listeners
+    lesson.setAttribute('data-drag-initialized', 'true');
+    lesson.addEventListener('dragstart', function(e) {
+      // Only allow dragging if not clicking on action buttons
+      if (e.target.closest('.lesson-actions')) {
+        e.preventDefault();
+        return;
+      }
+
+      console.log('Drag started for scheduled lesson:', this.dataset.lessonTitle);
+      this.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', JSON.stringify({
+        type: 'move-lesson',
+        scheduleId: this.dataset.scheduleId,
+        lessonId: this.dataset.lessonId,
+        lessonTitle: this.dataset.lessonTitle,
+        lessonDuration: this.dataset.lessonDuration,
+        lessonSubject: this.dataset.lessonSubject
+      }));
+    });
+
+    lesson.addEventListener('dragend', function(e) {
+      console.log('Drag ended for scheduled lesson');
+      this.classList.remove('dragging');
+      // Clear any hover states
+      clearAllDragStates();
+    });
+  });
+
+  // Make time slots droppable (only if not already initialized)
+  const droppableSlots = document.querySelectorAll('.time-slot.droppable:not([data-drop-initialized])');
+  console.log('Found uninitialized droppable slots:', droppableSlots.length);
+
+  droppableSlots.forEach(slot => {
+    // Mark as initialized to prevent duplicate listeners
+    slot.setAttribute('data-drop-initialized', 'true');
+    slot.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      this.classList.add('drag-over');
+    });
+
+    slot.addEventListener('dragleave', function(e) {
+      // Only remove drag-over if we're actually leaving the element
+      // (not just moving to a child element)
+      if (!this.contains(e.relatedTarget)) {
+        this.classList.remove('drag-over');
+      }
+    });
+
+    slot.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.classList.remove('drag-over');
+
+      console.log('Drop event triggered on slot:', this);
+      console.log('Slot dataset:', this.dataset);
+
+      try {
+        const lessonData = JSON.parse(e.dataTransfer.getData('text/plain'));
+        const date = this.dataset.date;
+        const time = this.dataset.time;
+
+        console.log('Dropping lesson:', lessonData, 'at', date, time);
+        console.log('Lesson data type:', lessonData.type);
+
+        if (lessonData.type === 'new-lesson') {
+          console.log('Scheduling new lesson...');
+          scheduleLesson(lessonData.lessonId, date, time);
+        } else if (lessonData.type === 'move-lesson') {
+          console.log('Moving existing lesson...');
+          moveScheduledLesson(lessonData.scheduleId, date, time);
+        } else {
+          console.error('Unknown lesson data type:', lessonData.type);
+        }
+      } catch (error) {
+        console.error('Error processing drop event:', error);
+        showToast('Error processing drop: ' + error.message, 'error');
+      }
+    });
+  });
+}
+
+function initializeSingleLessonDragAndDrop(lessonElement) {
+  // Initialize drag and drop for a single lesson element
+  if (lessonElement.classList.contains('draggable-scheduled-lesson') &&
+      !lessonElement.hasAttribute('data-drag-initialized')) {
+
+    lessonElement.setAttribute('data-drag-initialized', 'true');
+    lessonElement.addEventListener('dragstart', function(e) {
+      // Only allow dragging if not clicking on action buttons
+      if (e.target.closest('.lesson-actions')) {
+        e.preventDefault();
+        return;
+      }
+
+      console.log('Drag started for scheduled lesson:', this.dataset.lessonTitle);
+      this.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', JSON.stringify({
+        type: 'move-lesson',
+        scheduleId: this.dataset.scheduleId,
+        lessonId: this.dataset.lessonId,
+        lessonTitle: this.dataset.lessonTitle,
+        lessonDuration: this.dataset.lessonDuration,
+        lessonSubject: this.dataset.lessonSubject
+      }));
+    });
+
+    lessonElement.addEventListener('dragend', function(e) {
+      console.log('Drag ended for scheduled lesson');
+      this.classList.remove('dragging');
+      clearAllDragStates();
+    });
+  }
+}
+
+function initializeScheduledLessonActions() {
+  console.log('Initializing scheduled lesson actions...');
+
+  // Use event delegation for dynamically added elements
+  document.addEventListener('click', function(e) {
+    console.log('Click event:', e.target);
+
+    // Handle edit button clicks
+    if (e.target.closest('.edit-lesson')) {
+      e.preventDefault();
+      e.stopPropagation();
+      const button = e.target.closest('.edit-lesson');
+      const scheduleId = button.getAttribute('data-schedule-id');
+      console.log('Edit lesson clicked:', scheduleId);
+      editScheduledLesson(scheduleId);
+      return;
+    }
+
+    // Handle remove button clicks
+    if (e.target.closest('.remove-lesson')) {
+      e.preventDefault();
+      e.stopPropagation();
+      const button = e.target.closest('.remove-lesson');
+      const scheduleId = button.getAttribute('data-schedule-id');
+      console.log('Remove lesson clicked:', scheduleId);
+      removeScheduledLesson(scheduleId);
+      return;
+    }
+
+    // Handle lesson action container clicks
+    if (e.target.closest('.lesson-actions')) {
+      e.stopPropagation();
+      return;
+    }
+  });
+
+  // Prevent drag when clicking on action buttons
+  document.addEventListener('mousedown', function(e) {
+    if (e.target.closest('.lesson-actions')) {
+      const scheduledLesson = e.target.closest('.scheduled-lesson');
+      if (scheduledLesson) {
+        scheduledLesson.draggable = false;
+        setTimeout(() => {
+          scheduledLesson.draggable = true;
+        }, 100);
+      }
+    }
+  });
+}
+
+function scheduleLesson(lessonId, date, time) {
+  console.log('Scheduling lesson:', { lessonId, date, time });
+
+  const csrfToken = document.querySelector('[name="csrf-token"]');
+  if (!csrfToken) {
+    showToast('CSRF token not found', 'error');
+    return;
+  }
+
+  fetch('/calendar/schedule_lesson', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrfToken.content,
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      lesson_plan_id: lessonId,
+      date: date,
+      time: time
+    })
+  })
+  .then(response => {
+    console.log('Response status:', response.status);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then(data => {
+    console.log('Response data:', data);
+    if (data.success) {
+      showToast(data.message, 'success');
+      // Add the lesson to the calendar dynamically
+      addLessonToCalendar(data.schedule, date, time);
+      // Temporarily disable automatic cleanup to debug
+      // setTimeout(() => {
+      //   console.log('Running cleanup after lesson scheduling');
+      //   debouncedRemoveDuplicates();
+      // }, 500);
+    } else {
+      showToast(data.message || 'Failed to schedule lesson', 'error');
+    }
+  })
+  .catch(error => {
+    console.error('Error scheduling lesson:', error);
+    showToast('Failed to schedule lesson: ' + error.message, 'error');
+  });
+}
+
+// Track ongoing requests to prevent duplicates
+let ongoingRequests = new Set();
+
+// Debounce function to prevent rapid duplicate operations
+function debounce(func, wait) {
+  let timeout;
+  return function executedFunction(...args) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+}
+
+// Debounced duplicate removal
+const debouncedRemoveDuplicates = debounce(removeDuplicateLessons, 200);
+
+// Global cleanup function for manual testing
+window.cleanupDuplicates = function() {
+  console.log('Manual cleanup triggered');
+  removeDuplicateLessons();
+};
+
+function clearAllDragStates() {
+  // Remove all drag-over states
+  document.querySelectorAll('.drag-over').forEach(el => {
+    el.classList.remove('drag-over');
+  });
+
+  // Remove all dragging states
+  document.querySelectorAll('.dragging').forEach(el => {
+    el.classList.remove('dragging');
+  });
+}
+
+function removeDuplicateLessons() {
+  console.log('Running duplicate lesson cleanup...');
+
+  // Find all scheduled lessons and group by schedule ID
+  const lessonsByScheduleId = new Map();
+
+  document.querySelectorAll('[data-schedule-id]').forEach(lesson => {
+    const scheduleId = lesson.dataset.scheduleId;
+    if (!scheduleId) return; // Skip lessons without schedule ID
+
+    if (!lessonsByScheduleId.has(scheduleId)) {
+      lessonsByScheduleId.set(scheduleId, []);
+    }
+    lessonsByScheduleId.get(scheduleId).push(lesson);
+  });
+
+  let duplicatesFound = 0;
+
+  // Remove duplicates (keep only the most recently added instance)
+  lessonsByScheduleId.forEach((lessons, scheduleId) => {
+    if (lessons.length > 1) {
+      duplicatesFound++;
+      console.log(`Found ${lessons.length} duplicates for lesson ${scheduleId}, removing extras`);
+
+      // Keep the last one (most recently added), remove the rest
+      lessons.slice(0, -1).forEach(duplicate => {
+        console.log('Removing duplicate lesson element:', duplicate);
+        duplicate.remove();
+      });
+    }
+  });
+
+  if (duplicatesFound === 0) {
+    console.log('No duplicate lessons found');
+  } else {
+    console.log(`Cleaned up ${duplicatesFound} sets of duplicate lessons`);
+  }
+}
+
+function moveScheduledLesson(scheduleId, date, time) {
+  console.log('Moving scheduled lesson:', { scheduleId, date, time });
+
+  // Prevent duplicate requests
+  const requestKey = `move-${scheduleId}-${date}-${time}`;
+  if (ongoingRequests.has(requestKey)) {
+    console.log('Request already in progress, skipping duplicate');
+    return;
+  }
+  ongoingRequests.add(requestKey);
+
+  const csrfToken = document.querySelector('[name="csrf-token"]');
+  if (!csrfToken) {
+    showToast('CSRF token not found', 'error');
+    ongoingRequests.delete(requestKey);
+    return;
+  }
+
+  fetch(`/calendar/move_lesson/${scheduleId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrfToken.content,
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      date: date,
+      time: time
+    })
+  })
+  .then(response => {
+    console.log('Move response status:', response.status);
+    if (!response.ok) {
+      if (response.status === 404) {
+        throw new Error('Lesson not found - it may have been deleted');
+      }
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then(data => {
+    console.log('Move response data:', data);
+    if (data.success) {
+      showToast(data.message, 'success');
+      // Move the lesson in the DOM
+      moveLessonInCalendar(scheduleId, date, time, data.schedule);
+      // Temporarily disable cleanup for debugging
+      // debouncedRemoveDuplicates();
+    } else {
+      // Move failed (likely due to overlap) - show error but don't break UI
+      console.log('Move failed:', data.message, data.errors);
+      const errorMessage = data.errors && data.errors.length > 0 ? data.errors[0] : data.message;
+      showToast(errorMessage || 'Failed to move lesson', 'error');
+      // Don't run any cleanup since the move failed and lesson should stay in original position
+    }
+  })
+  .catch(error => {
+    console.error('Error moving lesson:', error);
+    if (error.message.includes('Lesson not found')) {
+      showToast('This lesson no longer exists. Please refresh the page.', 'error');
+      // Remove the lesson from the DOM since it doesn't exist
+      const lessonElement = document.querySelector(`[data-schedule-id="${scheduleId}"]`);
+      if (lessonElement) {
+        lessonElement.remove();
+      }
+    } else {
+      showToast('Failed to move lesson: ' + error.message, 'error');
+    }
+  })
+  .finally(() => {
+    // Always clean up the request tracking
+    ongoingRequests.delete(requestKey);
+  });
+}
+
+function removeScheduledLesson(scheduleId) {
+  console.log('Removing scheduled lesson:', scheduleId);
+
+  if (!confirm('Are you sure you want to remove this scheduled lesson?')) {
+    return;
+  }
+
+  const csrfToken = document.querySelector('[name="csrf-token"]');
+  if (!csrfToken) {
+    showToast('CSRF token not found', 'error');
+    return;
+  }
+
+  fetch(`/calendar/unschedule_lesson/${scheduleId}`, {
+    method: 'DELETE',
+    headers: {
+      'X-CSRF-Token': csrfToken.content,
+      'Accept': 'application/json'
+    }
+  })
+  .then(response => {
+    console.log('Remove response status:', response.status);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then(data => {
+    console.log('Remove response data:', data);
+    if (data.success) {
+      showToast(data.message, 'success');
+      // Remove the lesson from the DOM
+      removeLessonFromCalendar(scheduleId);
+    } else {
+      showToast(data.message || 'Failed to remove lesson', 'error');
+    }
+  })
+  .catch(error => {
+    console.error('Error removing lesson:', error);
+    showToast('Failed to remove lesson: ' + error.message, 'error');
+  });
+}
+
+function addLessonToCalendar(scheduleData, date, time) {
+  console.log('Adding lesson to calendar:', scheduleData, date, time);
+
+  // Double-check: remove any existing instances of this lesson to prevent duplicates
+  const existingLessons = document.querySelectorAll(`[data-schedule-id="${scheduleData.id}"]`);
+  if (existingLessons.length > 0) {
+    console.log(`Found ${existingLessons.length} existing instances of lesson ${scheduleData.id}, removing them`);
+    existingLessons.forEach(lesson => {
+      console.log('Removing existing lesson instance:', lesson);
+      lesson.remove();
+    });
+  }
+
+  // Find the target time slot
+  const targetSlot = document.querySelector(`[data-date="${date}"][data-time="${time}"]`);
+  if (!targetSlot) {
+    console.error('Target slot not found for date:', date, 'time:', time);
+    return;
+  }
+
+  // Check if there's already a lesson in this slot
+  const existingLessonInSlot = targetSlot.querySelector('.scheduled-lesson');
+  if (existingLessonInSlot) {
+    console.log('Slot already has a lesson, removing it first');
+    existingLessonInSlot.remove();
+  }
+
+  // Clear the empty slot
+  const emptySlot = targetSlot.querySelector('.empty-time-slot');
+  if (emptySlot) {
+    emptySlot.remove();
+  }
+
+  // Create the lesson element
+  const lessonElement = createLessonElement(scheduleData);
+  console.log('Created lesson element:', lessonElement);
+  targetSlot.appendChild(lessonElement);
+  console.log('Added lesson element to target slot');
+
+  // Mark occupied slots for multi-hour lessons
+  markOccupiedSlots(scheduleData, date);
+
+  // Only reinitialize drag and drop for the new element, not all elements
+  initializeSingleLessonDragAndDrop(lessonElement);
+
+  console.log('Lesson successfully added to calendar');
+}
+
+function moveLessonInCalendar(scheduleId, newDate, newTime, scheduleData) {
+  console.log('Moving lesson in calendar:', scheduleId, newDate, newTime);
+  console.log('Schedule data for move:', scheduleData);
+
+  // TARGETED CLEANUP: Remove ONLY instances of THIS specific lesson
+  const allInstances = document.querySelectorAll(`[data-schedule-id="${scheduleId}"]`);
+  console.log(`TARGETED CLEANUP: Found ${allInstances.length} instances of lesson ${scheduleId} to remove`);
+
+  allInstances.forEach(instance => {
+    console.log('REMOVING lesson instance:', instance);
+    const parentSlot = instance.closest('.time-slot');
+
+    // Clear occupied slots for this specific lesson
+    clearOccupiedSlots(scheduleId);
+
+    // Remove the instance
+    instance.remove();
+
+    // Add empty slot back if the time slot is now empty
+    if (parentSlot && !parentSlot.querySelector('.scheduled-lesson')) {
+      const emptySlot = document.createElement('div');
+      emptySlot.className = 'empty-time-slot';
+      parentSlot.appendChild(emptySlot);
+    }
+  });
+
+  // Add lesson to new position immediately (no global cleanup needed)
+  console.log('Adding lesson to new position...');
+
+  // Double-check: make sure no instances of THIS lesson exist before adding
+  const remainingInstances = document.querySelectorAll(`[data-schedule-id="${scheduleId}"]`);
+  if (remainingInstances.length > 0) {
+    console.log(`WARNING: Still found ${remainingInstances.length} instances of lesson ${scheduleId}, removing them`);
+    remainingInstances.forEach(instance => instance.remove());
+  }
+
+  addLessonToCalendar(scheduleData, newDate, newTime);
+  console.log('Move operation completed');
+}
+
+function removeLessonFromCalendar(scheduleId) {
+  console.log('Removing lesson from calendar:', scheduleId);
+
+  const lessonElement = document.querySelector(`[data-schedule-id="${scheduleId}"]`);
+  if (lessonElement) {
+    // Clear occupied slots
+    clearOccupiedSlots(scheduleId);
+
+    // Remove the lesson element
+    lessonElement.remove();
+
+    // Add empty slot back to the time slot
+    const timeSlot = lessonElement.closest('.time-slot');
+    if (timeSlot && !timeSlot.querySelector('.scheduled-lesson')) {
+      const emptySlot = document.createElement('div');
+      emptySlot.className = 'empty-time-slot';
+      timeSlot.appendChild(emptySlot);
+    }
+  }
+}
+
+function createLessonElement(scheduleData) {
+  const lessonDiv = document.createElement('div');
+  const subjectClass = (scheduleData.subject || '').toLowerCase().replace(/[^a-z0-9]/g, '-');
+  lessonDiv.className = `scheduled-lesson multi-hour draggable-scheduled-lesson subject-${subjectClass}`;
+  lessonDiv.setAttribute('data-schedule-id', scheduleData.id);
+  lessonDiv.setAttribute('data-lesson-id', scheduleData.lesson_id || '');
+  lessonDiv.setAttribute('data-lesson-title', scheduleData.title || '');
+  lessonDiv.setAttribute('data-lesson-duration', scheduleData.duration || '');
+  lessonDiv.setAttribute('data-lesson-subject', scheduleData.subject || '');
+  lessonDiv.setAttribute('data-grade-level', scheduleData.grade_level || 0);
+  lessonDiv.draggable = true;
+
+  // Calculate height and positioning for multi-slot lessons
+  const durationMinutes = parseInt(scheduleData.duration) || 60;
+  const numberOfSlots = Math.ceil(durationMinutes / 30);
+
+  if (numberOfSlots > 1) {
+    // For multi-slot lessons, use absolute positioning to span across time slots
+    lessonDiv.style.position = 'absolute';
+    lessonDiv.style.top = '2px';
+    lessonDiv.style.left = '2px';
+    lessonDiv.style.right = '2px';
+    lessonDiv.style.zIndex = '15';
+
+    // Calculate total height: each slot is 60px, minus overlapping borders
+    const totalHeight = (numberOfSlots * 60) - 8; // Account for padding/borders
+    lessonDiv.style.height = `${totalHeight}px`;
+  } else {
+    // Single slot lessons use normal positioning
+    lessonDiv.style.height = `${durationMinutes - 4}px`;
+    lessonDiv.style.zIndex = '10';
+    lessonDiv.style.position = 'relative';
+  }
+
+  lessonDiv.innerHTML = `
+    <div class="lesson-content">
+      <div class="lesson-title">${truncateText(scheduleData.title || 'Untitled', 25)}</div>
+      <div class="lesson-meta">
+        <span class="badge bg-primary">${scheduleData.subject || 'Subject'}</span>
+        <small class="text-muted d-block">${scheduleData.start_time || ''} - ${scheduleData.end_time || ''}</small>
+      </div>
+    </div>
+    <div class="lesson-actions">
+      <button type="button" class="btn btn-sm btn-outline-light edit-lesson"
+              data-schedule-id="${scheduleData.id}"
+              title="Edit lesson">
+        <i class="fas fa-edit"></i>
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-light remove-lesson"
+              data-schedule-id="${scheduleData.id}"
+              title="Remove lesson">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  `;
+
+  return lessonDiv;
+}
+
+function markOccupiedSlots(scheduleData, date) {
+  console.log('Marking occupied slots for lesson:', scheduleData.id, 'duration:', scheduleData.duration);
+
+  // Parse the start time
+  const [startHour, startMinute] = scheduleData.start_time.split(':').map(Number);
+  const durationMinutes = parseInt(scheduleData.duration) || 60;
+
+  // Calculate all 30-minute slots this lesson should occupy
+  let currentMinutes = startHour * 60 + startMinute;
+  const endMinutes = currentMinutes + durationMinutes;
+
+  // Skip the first slot (where the lesson is actually placed)
+  currentMinutes += 30;
+
+  while (currentMinutes < endMinutes) {
+    const slotHour = Math.floor(currentMinutes / 60);
+    const slotMinute = currentMinutes % 60;
+    const timeString = `${slotHour.toString().padStart(2, '0')}:${slotMinute.toString().padStart(2, '0')}`;
+
+    // Find the time slot for this time
+    const timeSlot = document.querySelector(`[data-date="${date}"][data-time="${timeString}"]`);
+    if (timeSlot) {
+      console.log('Marking slot as occupied:', timeString);
+
+      // Remove any empty slot
+      const emptySlot = timeSlot.querySelector('.empty-time-slot');
+      if (emptySlot) {
+        emptySlot.remove();
+      }
+
+      // Just mark as occupied (no visual element needed since main lesson spans across)
+      timeSlot.setAttribute('data-occupied-by', scheduleData.id);
+      timeSlot.style.pointerEvents = 'none'; // Prevent drops on occupied slots
+    }
+
+    currentMinutes += 30; // Move to next 30-minute slot
+  }
+}
+
+function clearOccupiedSlots(scheduleId) {
+  console.log('Clearing occupied slots for lesson:', scheduleId);
+
+  // Clear any occupied slot markers for this lesson
+  const occupiedSlots = document.querySelectorAll(`[data-occupied-by="${scheduleId}"]`);
+  console.log('Found occupied slots to clear:', occupiedSlots.length);
+
+  occupiedSlots.forEach(slot => {
+    console.log('Clearing occupied slot:', slot);
+    slot.removeAttribute('data-occupied-by');
+    slot.style.pointerEvents = ''; // Re-enable pointer events
+
+    // Add empty slot back if there's no lesson in this slot
+    if (!slot.querySelector('.scheduled-lesson')) {
+      const emptySlot = document.createElement('div');
+      emptySlot.className = 'empty-time-slot';
+      slot.appendChild(emptySlot);
+    }
+  });
+}
+
+function truncateText(text, maxLength) {
+  if (text.length <= maxLength) return text;
+  return text.substring(0, maxLength - 3) + '...';
+}
+
+function editScheduledLesson(scheduleId) {
+  console.log('Editing scheduled lesson:', scheduleId);
+
+  const csrfToken = document.querySelector('[name="csrf-token"]');
+  if (!csrfToken) {
+    showToast('CSRF token not found', 'error');
+    return;
+  }
+
+  fetch(`/calendar/edit_schedule/${scheduleId}`, {
+    method: 'GET',
+    headers: {
+      'Accept': 'application/json',
+      'X-CSRF-Token': csrfToken.content
+    }
+  })
+  .then(response => {
+    console.log('Edit response status:', response.status);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then(data => {
+    console.log('Edit response data:', data);
+    if (data.success) {
+      // Show lesson details in a modal or redirect to edit page
+      showLessonEditModal(data.schedule);
+    } else {
+      showToast('Failed to load lesson details', 'error');
+    }
+  })
+  .catch(error => {
+    console.error('Error loading lesson details:', error);
+    showToast('Failed to load lesson details: ' + error.message, 'error');
+  });
+}
+
+function showLessonEditModal(schedule) {
+  // Remove existing modal if present
+  const existingModal = document.getElementById('editLessonModal');
+  if (existingModal) {
+    const existingModalInstance = bootstrap.Modal.getInstance(existingModal);
+    if (existingModalInstance) {
+      existingModalInstance.dispose();
+    }
+    existingModal.remove();
+  }
+
+  // Create a simple modal with lesson details and edit options
+  const modalHtml = `
+    <div class="modal fade" id="editLessonModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Scheduled Lesson</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <h6 class="fw-bold">${schedule.title}</h6>
+              <p class="text-muted mb-2">
+                <i class="fas fa-book me-1"></i>${schedule.subject} •
+                <i class="fas fa-users me-1"></i>${schedule.grade_level} •
+                <i class="fas fa-clock me-1"></i>${schedule.duration} minutes
+              </p>
+              <p class="text-muted">
+                <i class="fas fa-calendar me-1"></i>Scheduled: ${schedule.scheduled_date} at ${schedule.start_time} - ${schedule.end_time}
+              </p>
+            </div>
+
+            <div class="d-grid gap-2">
+              <a href="${schedule.edit_url}" class="btn btn-primary" onclick="handleLessonPlanEdit('${schedule.edit_url}'); return false;">
+                <i class="fas fa-edit me-1"></i>Edit Lesson Plan
+              </a>
+              <button type="button" class="btn btn-outline-secondary" onclick="showRescheduleOptions(${schedule.id})">
+                <i class="fas fa-calendar-alt me-1"></i>Reschedule Lesson
+              </button>
+              <button type="button" class="btn btn-outline-success" onclick="addLessonReflection(${schedule.id})">
+                <i class="fas fa-star me-1"></i>Add Teaching Reflection
+              </button>
+              <button type="button" class="btn btn-outline-info" onclick="refreshCalendarView()">
+                <i class="fas fa-sync me-1"></i>Refresh Calendar
+              </button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Add modal to page
+  document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+  // Get the modal element
+  const modalElement = document.getElementById('editLessonModal');
+
+  // Show modal
+  const modal = new bootstrap.Modal(modalElement, {
+    backdrop: true,
+    keyboard: true,
+    focus: true
+  });
+  modal.show();
+
+  // Clean up modal when hidden - use once to prevent multiple listeners
+  modalElement.addEventListener('hidden.bs.modal', function handleModalHidden() {
+    // Remove the event listener to prevent memory leaks
+    modalElement.removeEventListener('hidden.bs.modal', handleModalHidden);
+    // Dispose of the modal instance
+    modal.dispose();
+    // Remove the modal element
+    modalElement.remove();
+  });
+}
+
+function showRescheduleOptions(scheduleId) {
+  showToast('Drag the lesson to a new time slot to reschedule it!', 'info');
+  // Close the edit modal properly
+  const modalElement = document.getElementById('editLessonModal');
+  if (modalElement) {
+    const modal = bootstrap.Modal.getInstance(modalElement);
+    if (modal) {
+      modal.hide();
+    }
+  }
+}
+
+function addLessonReflection(scheduleId) {
+  showToast('Teaching reflection feature coming soon!', 'info');
+  // This would open a reflection form modal
+}
+
+function handleLessonPlanEdit(editUrl) {
+  // Store a flag to refresh calendar when user returns
+  sessionStorage.setItem('refreshCalendarOnReturn', 'true');
+  // Navigate to edit page
+  window.location.href = editUrl;
+}
+
+function refreshCalendarView() {
+  showToast('Refreshing calendar...', 'info');
+  // Close the modal first
+  const modalElement = document.getElementById('editLessonModal');
+  if (modalElement) {
+    const modal = bootstrap.Modal.getInstance(modalElement);
+    if (modal) {
+      modal.hide();
+    }
+  }
+
+  // Reload the page to get updated lesson durations
+  setTimeout(() => {
+    window.location.reload();
+  }, 500);
+}
+
+// Check if we need to refresh calendar on page load
+document.addEventListener('DOMContentLoaded', function() {
+  if (sessionStorage.getItem('refreshCalendarOnReturn') === 'true') {
+    sessionStorage.removeItem('refreshCalendarOnReturn');
+    showToast('Calendar updated with latest lesson changes!', 'success');
+  }
+
+  initializeDragAndDrop();
+  initializeScheduledLessonActions();
+});
+
+function showToast(message, type) {
+  const toastContainer = document.getElementById('toastContainer');
+
+  // Check if a toast with the same message already exists
+  const existingToasts = toastContainer.querySelectorAll('.toast .toast-body');
+  for (let existingToast of existingToasts) {
+    if (existingToast.textContent === message) {
+      return; // Don't show duplicate toast
+    }
+  }
+
+  const toastId = 'toast-' + Date.now();
+
+  const bgClass = {
+    'success': 'bg-success',
+    'error': 'bg-danger',
+    'info': 'bg-info',
+    'warning': 'bg-warning'
+  }[type] || 'bg-info';
+
+  const toastHtml = `
+    <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">${message}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  `;
+
+  toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+  const toastElement = document.getElementById(toastId);
+  const toast = new bootstrap.Toast(toastElement);
+  toast.show();
+
+  // Remove toast element after it's hidden
+  toastElement.addEventListener('hidden.bs.toast', function() {
+    this.remove();
+  });
+}
+</script>

@@ -1,0 +1,46 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+
+/* Global Styles for Lesson Blueprint */
+/* Bootstrap is loaded via CDN in the layout */
+
+/* Import all component stylesheets */
+/*= require components */
+/*= require header */
+/*= require dashboard */
+/*= require lesson_plans */
+/*= require pricing */
+/*= require curriculum_coverage */
+/*= require calendar */
+/*= require flash_messages */
+/*= require user_settings */
+/*= require responsive */
+
+/* Any global overrides or base styles can go here */
+
+/* Payment Required Animation */
+.pulse-animation {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(13, 110, 253, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(13, 110, 253, 0);
+  }
+}
+
+

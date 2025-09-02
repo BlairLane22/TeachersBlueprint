@@ -1,0 +1,35 @@
+/* Flash Message Popups */
+.flash-popup {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateX(400px);
+  transition: all 0.3s ease-in-out;
+  max-width: 350px;
+}
+
+.flash-popup.show {
+  transform: translateX(0);
+}
+
+.flash-success {
+  background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.flash-danger {
+  background: linear-gradient(135deg, #dc3545, #fd7e14);
+}
+
+.flash-warning {
+  background: linear-gradient(135deg, #ffc107, #fd7e14);
+}
+
+.flash-info {
+  background: linear-gradient(135deg, #17a2b8, #6f42c1);
+}

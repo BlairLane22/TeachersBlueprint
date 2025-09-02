@@ -1,0 +1,486 @@
+<% content_for :title, @lesson_plan.title %>
+
+<!-- Header -->
+<div class="dashboard-header">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+      <div class="col">
+        <div class="d-flex align-items-center mb-2">
+          <%= link_to lesson_plans_path, class: "btn btn-outline-secondary me-3" do %>
+            <i class="fas fa-arrow-left me-2"></i>Back
+          <% end %>
+        </div>
+        <h1 class="dashboard-title"><%= @lesson_plan.title %></h1>
+        <p class="dashboard-subtitle">
+          <i class="fas fa-user me-1"></i>Created by <%= @lesson_plan.user.full_name %> •
+          <i class="fas fa-calendar me-1"></i><%= @lesson_plan.created_at.strftime("%B %d, %Y") %>
+        </p>
+      </div>
+      <div class="col-auto">
+        <div class="d-flex gap-2">
+
+          <% if @lesson_plan.user == current_user %>
+            <%= link_to edit_lesson_plan_path(@lesson_plan), class: "btn btn-primary" do %>
+              <i class="fas fa-edit me-2"></i>Edit
+            <% end %>
+            <%= link_to duplicate_lesson_plan_path(@lesson_plan), class: "btn btn-outline-secondary" do %>
+              <i class="fas fa-copy me-2"></i>Duplicate
+            <% end %>
+          <% else %>
+            <%= link_to duplicate_lesson_plan_path(@lesson_plan), class: "btn btn-primary" do %>
+              <i class="fas fa-copy me-2"></i>Use This Lesson
+            <% end %>
+          <% end %>
+
+          <%= link_to export_pdf_lesson_plan_path(@lesson_plan), class: "btn btn-outline-danger" do %>
+            <i class="fas fa-file-pdf me-2"></i>PDF
+          <% end %>
+          <%= link_to export_docx_lesson_plan_path(@lesson_plan), class: "btn btn-outline-primary" do %>
+            <i class="fas fa-file-word me-2"></i>DOCX
+          <% end %>
+          <%= link_to export_google_docs_lesson_plan_path(@lesson_plan), class: "btn btn-outline-success", target: "_blank" do %>
+            <i class="fab fa-google me-2"></i>Google
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lesson Tags -->
+<div class="container-fluid pb-3">
+  <div class="d-flex flex-wrap gap-2">
+    <span class="badge bg-primary">
+      <i class="fas fa-tag me-1"></i><%= @lesson_plan.subject.name %>
+    </span>
+    <span class="badge bg-info">
+      <i class="fas fa-users me-1"></i><%= @lesson_plan.grade_level.name %>
+    </span>
+    <span class="badge bg-secondary">
+      <i class="fas fa-clock me-1"></i><%= @lesson_plan.duration %> minutes
+    </span>
+    <span class="badge bg-light text-dark">
+      <%= @lesson_plan.template_name %>
+    </span>
+    <% if @lesson_plan.curriculum_region.present? %>
+      <span class="badge bg-success">
+        <i class="fas fa-graduation-cap me-1"></i><%= @lesson_plan.curriculum_region_name %>
+      </span>
+    <% end %>
+    <% if @lesson_plan.public? %>
+      <span class="badge bg-success">
+        <i class="fas fa-globe me-1"></i>Public
+      </span>
+    <% else %>
+      <span class="badge bg-secondary">
+        <i class="fas fa-lock me-1"></i>Private
+      </span>
+    <% end %>
+    <% if @lesson_plan.ratings.any? %>
+      <span class="badge bg-warning text-dark">
+        <i class="fas fa-star me-1"></i><%= @lesson_plan.average_rating.round(1) %> (<%= @lesson_plan.rating_count %>)
+      </span>
+    <% end %>
+  </div>
+</div>
+
+<div class="container-fluid py-4" style="min-height: calc(100vh - 200px);">
+
+  <div class="row g-3">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- Topic Overview -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-bullseye text-primary me-2"></i>Lesson Overview: <%= @lesson_plan.topic %>
+          </h3>
+          <p class="content-card-subtitle">Key lesson details and requirements</p>
+        </div>
+        <div class="content-card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="metric-label">Duration</span>
+                <span class="metric-value text-primary"><%= @lesson_plan.duration %> minutes</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="metric-label">Difficulty Level</span>
+                <span class="metric-value text-success"><%= @lesson_plan.difficulty_level %></span>
+              </div>
+            </div>
+            <% if @lesson_plan.class_size.present? %>
+              <div class="col-md-6">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="metric-label">Class Size</span>
+                  <span class="metric-value text-info"><%= @lesson_plan.class_size %> students</span>
+                </div>
+              </div>
+            <% end %>
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="metric-label">Prep Time</span>
+                <span class="metric-value text-warning"><%= @lesson_plan.estimated_prep_time %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Learning Objectives -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-target text-success me-2"></i>Learning Objectives
+          </h3>
+          <p class="content-card-subtitle">What students will learn and achieve</p>
+        </div>
+        <div class="content-card-body">
+          <div class="lesson-content">
+            <%= simple_format(@lesson_plan.objectives) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Materials Needed -->
+      <% if @lesson_plan.materials.present? %>
+        <div class="content-card mb-3">
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fas fa-toolbox text-info me-2"></i>Materials Needed
+            </h3>
+            <p class="content-card-subtitle">Required supplies and resources</p>
+          </div>
+          <div class="content-card-body">
+            <div class="lesson-content">
+              <%= simple_format(@lesson_plan.materials) %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Lesson Activities -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-play-circle text-warning me-2"></i>Lesson Activities
+          </h3>
+          <p class="content-card-subtitle">Step-by-step lesson activities</p>
+        </div>
+        <div class="content-card-body">
+          <div class="lesson-content">
+            <%= simple_format(@lesson_plan.activities) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assessment -->
+      <% if @lesson_plan.assessment.present? %>
+        <div class="content-card mb-3">
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fas fa-clipboard-check text-danger me-2"></i>Assessment & Evaluation
+            </h3>
+            <p class="content-card-subtitle">How to measure student understanding</p>
+          </div>
+          <div class="content-card-body">
+            <div class="lesson-content">
+              <%= simple_format(@lesson_plan.assessment) %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Differentiation -->
+      <% if @lesson_plan.differentiation.present? %>
+        <div class="content-card mb-3">
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fas fa-users-cog me-2" style="color: #6f42c1;"></i>Differentiation Strategies
+            </h3>
+            <p class="content-card-subtitle">Adapting for different learning needs</p>
+          </div>
+          <div class="content-card-body">
+            <div class="lesson-content">
+              <%= simple_format(@lesson_plan.differentiation) %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Teacher Notes -->
+      <% if @lesson_plan.notes.present? %>
+        <div class="content-card mb-3">
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fas fa-sticky-note text-dark me-2"></i>Teacher Notes
+            </h3>
+            <p class="content-card-subtitle">Additional tips and reminders</p>
+          </div>
+          <div class="content-card-body">
+            <div class="lesson-content">
+              <%= simple_format(@lesson_plan.notes) %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Quick Info -->
+      <div class="content-card mb-3">
+        <div class="content-card-header">
+          <h3 class="content-card-title">
+            <i class="fas fa-info-circle text-primary me-2"></i>Quick Info
+          </h3>
+          <p class="content-card-subtitle">Additional lesson details</p>
+        </div>
+        <div class="content-card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="metric-label">Subject:</span>
+            <span class="badge bg-primary"><%= @lesson_plan.subject.name %></span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="metric-label">Grade Level:</span>
+            <span class="badge bg-info"><%= @lesson_plan.grade_level.name %></span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="metric-label">Template:</span>
+            <span class="badge bg-secondary"><%= @lesson_plan.template_name %></span>
+          </div>
+
+          <% if @lesson_plan.curriculum_region.present? %>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="metric-label">Standards:</span>
+              <span class="badge bg-success"><%= @lesson_plan.curriculum_region_name %></span>
+            </div>
+          <% end %>
+
+          <% if @lesson_plan.public? %>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="metric-label">Visibility:</span>
+              <span class="badge bg-success">
+                <i class="fas fa-globe me-1"></i>Public
+              </span>
+            </div>
+          <% else %>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="metric-label">Visibility:</span>
+              <span class="badge bg-secondary">
+                <i class="fas fa-lock me-1"></i>Private
+              </span>
+            </div>
+          <% end %>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="metric-label">Created:</span>
+            <span class="fw-medium"><%= @lesson_plan.created_at.strftime("%b %d, %Y") %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating Section -->
+      <% if @lesson_plan.public? || @lesson_plan.user != current_user %>
+        <div class="content-card mb-3">
+          <div class="content-card-header">
+            <h3 class="content-card-title">
+              <i class="fas fa-star text-warning me-2"></i>Rate This Lesson
+            </h3>
+            <p class="content-card-subtitle">Share your feedback</p>
+          </div>
+          <div class="content-card-body">
+            <% if @lesson_plan.ratings.any? %>
+              <div class="text-center mb-3">
+                <div class="rating-stars h4 mb-1 text-warning">
+                  <% @lesson_plan.average_rating.to_i.times do %>
+                    <i class="fas fa-star"></i>
+                  <% end %>
+                  <% (5 - @lesson_plan.average_rating.to_i).times do %>
+                    <i class="far fa-star"></i>
+                  <% end %>
+                </div>
+                <div class="text-muted">
+                  <%= @lesson_plan.average_rating %>/5
+                  (<%= @lesson_plan.rating_count %> rating<%= 's' if @lesson_plan.rating_count != 1 %>)
+                </div>
+              </div>
+            <% end %>
+
+            <% user_rating = @lesson_plan.ratings.find_by(user: current_user) %>
+            <% if user_rating %>
+              <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                You rated this lesson <%= user_rating.score %>/5 stars
+                <% if user_rating.comment.present? %>
+                  <br><small>"<%= user_rating.comment %>"</small>
+                <% end %>
+              </div>
+            <% else %>
+              <%= form_with model: [@lesson_plan, Rating.new], local: true do |form| %>
+                <div class="mb-3">
+                  <%= form.label :score, "Your Rating", class: "form-label" %>
+                  <%= form.select :score,
+                      options_for_select((1..5).map { |i| ["#{i} Star#{'s' if i > 1}", i] }),
+                      { prompt: "Select rating..." },
+                      { class: "form-select" } %>
+                </div>
+
+                <div class="mb-3">
+                  <%= form.label :comment, "Comment (Optional)", class: "form-label" %>
+                  <%= form.text_area :comment,
+                      class: "form-control",
+                      rows: 3,
+                      placeholder: "Share your thoughts about this lesson..." %>
+                </div>
+
+                <%= form.submit "Submit Rating", class: "btn btn-warning w-100" %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Actions -->
+      <% if @lesson_plan.user == current_user %>
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-dark text-white">
+            <h6 class="card-title mb-0">
+              <i class="fas fa-cogs me-2"></i>
+              Lesson Actions
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="d-grid gap-2">
+              <%= link_to edit_lesson_plan_path(@lesson_plan), class: "btn btn-primary" do %>
+                <i class="fas fa-edit me-2"></i>Edit Lesson
+              <% end %>
+
+              <%= link_to duplicate_lesson_plan_path(@lesson_plan), class: "btn btn-outline-secondary" do %>
+                <i class="fas fa-copy me-2"></i>Duplicate
+              <% end %>
+
+              <div class="btn-group w-100" role="group">
+                <%= link_to export_pdf_lesson_plan_path(@lesson_plan), class: "btn btn-outline-danger" do %>
+                  <i class="fas fa-file-pdf me-1"></i> PDF
+                <% end %>
+                <%= link_to export_docx_lesson_plan_path(@lesson_plan), class: "btn btn-outline-primary" do %>
+                  <i class="fas fa-file-word me-1"></i> DOCX
+                <% end %>
+              </div>
+
+              <%= link_to export_google_docs_lesson_plan_path(@lesson_plan), class: "btn btn-outline-success w-100", target: "_blank" do %>
+                <i class="fab fa-google me-2"></i>Open in Google Docs
+              <% end %>
+
+              <hr>
+
+              <%= link_to @lesson_plan, data: { "turbo-method": :delete, "turbo-confirm": "Are you sure you want to delete this lesson plan?" },
+                          class: "btn btn-outline-danger" do %>
+                <i class="fas fa-trash me-2"></i>Delete Lesson
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Share Options -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+          <h6 class="card-title mb-0">
+            <i class="fas fa-share-alt me-2"></i>
+            Share This Lesson
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label small">Share URL:</label>
+            <div class="input-group">
+              <input type="text" class="form-control form-control-sm"
+                     value="<%= lesson_plan_url(@lesson_plan) %>"
+                     id="shareUrl" readonly>
+              <button class="btn btn-outline-secondary btn-sm" type="button" onclick="copyToClipboard()">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#sharingModal">
+              <i class="fas fa-share-alt me-1"></i> Advanced Sharing
+            </button>
+
+            <button class="btn btn-outline-info btn-sm" onclick="shareViaTwitter()">
+              <i class="fab fa-twitter me-1"></i> Quick Tweet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.lesson-content {
+  line-height: 1.6;
+}
+
+.lesson-content h6 {
+  color: #495057;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.lesson-content ul, .lesson-content ol {
+  padding-left: 1.5rem;
+}
+
+.lesson-content li {
+  margin-bottom: 0.25rem;
+}
+
+.bg-purple {
+  background-color: #6f42c1 !important;
+}
+</style>
+
+<script>
+function copyToClipboard() {
+  const shareUrl = document.getElementById('shareUrl');
+  shareUrl.select();
+  shareUrl.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(shareUrl.value);
+
+  // Show feedback
+  const button = event.target.closest('button');
+  const originalHTML = button.innerHTML;
+  button.innerHTML = '<i class="fas fa-check"></i>';
+  button.classList.add('btn-success');
+  button.classList.remove('btn-outline-secondary');
+
+  setTimeout(() => {
+    button.innerHTML = originalHTML;
+    button.classList.remove('btn-success');
+    button.classList.add('btn-outline-secondary');
+  }, 2000);
+}
+
+function shareViaEmail() {
+  const subject = encodeURIComponent('<%= @lesson_plan.title %>');
+  const body = encodeURIComponent(`Check out this lesson plan: <%= lesson_plan_url(@lesson_plan) %>`);
+  window.open(`mailto:?subject=${subject}&body=${body}`);
+}
+
+function shareViaTwitter() {
+  const text = encodeURIComponent(`Check out this <%= @lesson_plan.subject.name %> lesson plan for <%= @lesson_plan.grade_level.name %>: <%= @lesson_plan.title %>`);
+  const url = encodeURIComponent('<%= lesson_plan_url(@lesson_plan) %>');
+  window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`);
+}
+</script>
+
+<!-- Include Sharing Modal -->
+<%= render 'shared/sharing_modal', lesson_plan: @lesson_plan %>

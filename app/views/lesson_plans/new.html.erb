@@ -1,0 +1,553 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">
+          <i class="fas fa-magic text-primary me-2"></i>
+          Create New Lesson Plan
+        </h1>
+        <%= link_to lesson_plans_path, class: "btn btn-outline-secondary" do %>
+          <i class="fas fa-arrow-left me-1"></i> Back to Lesson Plans
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-cog me-2"></i>
+            Lesson Plan Setup
+          </h5>
+        </div>
+        <div class="card-body">
+          <%= form_with model: @lesson_plan, local: true, html: { id: 'lesson-plan-form', class: 'needs-validation', novalidate: true } do |form| %>
+            <% if @lesson_plan.errors.any? %>
+              <div class="alert alert-danger">
+                <h6>Please fix the following errors:</h6>
+                <ul class="mb-0">
+                  <% @lesson_plan.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <!-- Basic Information -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <h6 class="text-primary border-bottom pb-2 mb-3">
+                  <i class="fas fa-info-circle me-2"></i>Basic Information
+                </h6>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <%= form.label :subject_id, class: "form-label fw-bold" %>
+                <%= form.select :subject_id,
+                    options_from_collection_for_select(@subjects, :id, :name, @lesson_plan.subject_id),
+                    { prompt: "Select a subject..." },
+                    { class: "form-select", required: true } %>
+                <div class="invalid-feedback">Please select a subject.</div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <%= form.label :grade_level_id, class: "form-label fw-bold" %>
+                <%= form.select :grade_level_id,
+                    options_from_collection_for_select(@grade_levels, :id, :name, @lesson_plan.grade_level_id),
+                    { prompt: "Select a grade level..." },
+                    { class: "form-select", required: true } %>
+                <div class="invalid-feedback">Please select a grade level.</div>
+              </div>
+
+              <div class="col-md-8 mb-3">
+                <%= form.label :topic, class: "form-label fw-bold" %>
+                <%= form.text_field :topic,
+                    class: "form-control",
+                    placeholder: "e.g., Fractions, Ecosystems, Civil War...",
+                    required: true %>
+                <div class="form-text">What specific topic will this lesson cover?</div>
+                <div class="invalid-feedback">Please enter a topic.</div>
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <%= form.label :duration, class: "form-label fw-bold" %>
+                <div class="input-group">
+                  <%= form.number_field :duration,
+                      class: "form-control",
+                      value: @lesson_plan.duration || 60,
+                      min: 15, max: 180, step: 5,
+                      required: true %>
+                  <span class="input-group-text">minutes</span>
+                </div>
+                <div class="invalid-feedback">Please enter a valid duration.</div>
+              </div>
+            </div>
+
+            <!-- Lesson Configuration -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <h6 class="text-primary border-bottom pb-2 mb-3">
+                  <i class="fas fa-sliders-h me-2"></i>Lesson Configuration
+                </h6>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <%= form.label :template_type, class: "form-label fw-bold" %>
+                <%= form.select :template_type,
+                    options_for_select(@lesson_templates.map { |k, v| [v, k] }, @lesson_plan.template_type || 'standard'),
+                    {},
+                    { class: "form-select" } %>
+                <div class="form-text">Choose the lesson structure that best fits your needs.</div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <%= form.label :curriculum_region, class: "form-label fw-bold" %>
+                <%= form.select :curriculum_region,
+                    options_for_select(@curriculum_regions, @lesson_plan.curriculum_region || current_user.region),
+                    { prompt: "Select curriculum standard..." },
+                    { class: "form-select" } %>
+                <div class="form-text">Align with your regional curriculum standards.</div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <%= form.label :class_size, class: "form-label fw-bold" %>
+                <%= form.number_field :class_size,
+                    class: "form-control",
+                    placeholder: "e.g., 25",
+                    min: 1, max: 50 %>
+                <div class="form-text">Optional: Help tailor activities for your class size.</div>
+              </div>
+            </div>
+
+            <!-- Advanced Options (Collapsible) -->
+            <div class="mb-4">
+              <div class="d-grid">
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#advancedOptions" aria-expanded="false">
+                  <i class="fas fa-chevron-down me-2"></i>Advanced Options
+                </button>
+              </div>
+
+              <div class="collapse mt-3" id="advancedOptions">
+                <div class="card card-body bg-light">
+                  <div class="row">
+                    <div class="col-12 mb-3">
+                      <%= form.label :available_resources, class: "form-label fw-bold" %>
+                      <%= form.text_area :available_resources,
+                          class: "form-control",
+                          rows: 3,
+                          placeholder: "List any special resources, technology, or materials available..." %>
+                      <div class="form-text">Help the AI suggest activities based on your available resources.</div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="form-check">
+                        <%= form.check_box :advanced_objectives, class: "form-check-input" %>
+                        <%= form.label :advanced_objectives, "Include higher-order thinking objectives", class: "form-check-label" %>
+                        <div class="form-text">Add analysis and evaluation objectives using Bloom's Taxonomy.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Privacy Settings (Pro Users Only) -->
+            <% if current_user.can_create_private_lessons? %>
+              <div class="row mb-4">
+                <div class="col-12">
+                  <h6 class="text-primary border-bottom pb-2 mb-3">
+                    <i class="fas fa-shield-alt me-2"></i>Privacy Settings
+                    <span class="badge bg-warning text-dark ms-2">Pro Feature</span>
+                  </h6>
+                </div>
+
+                <div class="col-12">
+                  <div class="card bg-light border-0">
+                    <div class="card-body">
+                      <div class="form-check form-switch">
+                        <%= form.check_box :public,
+                            { checked: false, class: "form-check-input" },
+                            "true", "false" %>
+                        <%= form.label :public, class: "form-check-label fw-bold" do %>
+                          <i class="fas fa-globe me-2"></i>Share in Public Library
+                        <% end %>
+                        <div class="form-text">
+                          <i class="fas fa-info-circle text-info me-1"></i>
+                          When enabled, other educators can discover and use your lesson plan.
+                          Leave unchecked to keep it private to your account only.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Action Buttons -->
+            <div class="row">
+              <div class="col-12">
+                <div class="d-flex gap-2 flex-wrap">
+                  <%= form.submit "🤖 Generate with AI",
+                      name: "generate_ai_lesson",
+                      value: "AI Generate",
+                      class: "btn btn-primary btn-lg",
+                      data: {
+                        bs_toggle: "tooltip",
+                        bs_placement: "top",
+                        bs_title: "Let AI create a complete lesson plan based on your specifications"
+                      } %>
+
+                  <%= form.submit "📝 Create Manually",
+                      name: "generate_ai_lesson",
+                      value: "Manual Create",
+                      class: "btn btn-outline-secondary btn-lg",
+                      data: {
+                        bs_toggle: "tooltip",
+                        bs_placement: "top",
+                        bs_title: "Start with a blank template and add your own content"
+                      } %>
+                </div>
+
+                <% unless current_user.can_create_private_lessons? %>
+                  <div class="mt-3">
+                    <small class="text-muted">
+                      <i class="fas fa-info-circle me-1"></i>
+                      Free plan lessons are automatically shared in the Public Library.
+                      <%= link_to "Upgrade to Pro", pricing_path, class: "text-decoration-none" %>
+                      for private lesson options.
+                    </small>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar with Tips -->
+    <div class="col-lg-4">
+      <div class="card shadow-lg">
+        <div class="card-header bg-info text-white">
+          <h6 class="card-title mb-0">
+            <i class="fas fa-lightbulb me-2"></i>
+            Tips for Better Lesson Plans
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <h6 class="text-primary">🎯 Clear Objectives</h6>
+            <p class="small text-muted">Be specific about what students will learn and be able to do.</p>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="text-primary">⏰ Realistic Timing</h6>
+            <p class="small text-muted">Consider transition time and student questions when planning duration.</p>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="text-primary">🔄 Differentiation</h6>
+            <p class="small text-muted">AI will suggest adaptations for different learning needs and abilities.</p>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="text-primary">📚 Curriculum Alignment</h6>
+            <p class="small text-muted">Select your region to ensure standards compliance.</p>
+          </div>
+
+          <div class="alert alert-light">
+            <small>
+              <i class="fas fa-info-circle text-info me-1"></i>
+              <strong>Pro Tip:</strong> The AI generator creates comprehensive lesson plans that you can customize and save to your personal library.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Planning Assistant -->
+      <div class="card shadow-sm mt-3">
+        <div class="card-header bg-info text-white">
+          <h6 class="card-title mb-0">
+            <i class="fas fa-calendar-week me-2"></i>
+            Weekly Planning Assistant
+          </h6>
+        </div>
+        <div class="card-body">
+          <p class="small mb-3">
+            <i class="fas fa-lightbulb text-info me-1"></i>
+            <strong>Pro Tip:</strong> Plan your entire week at once for better curriculum flow and time management.
+          </p>
+
+          <div class="d-grid gap-2">
+            <%= link_to "#", class: "btn btn-outline-info btn-sm",
+                onclick: "showWeeklyPlanner(); return false;" do %>
+              <i class="fas fa-magic me-1"></i>Plan This Week's Lessons
+            <% end %>
+
+            <%= link_to "#", class: "btn btn-outline-secondary btn-sm",
+                onclick: "showLessonSuggestions(); return false;" do %>
+              <i class="fas fa-suggestions me-1"></i>Get AI Suggestions
+            <% end %>
+          </div>
+
+          <div class="mt-3 pt-3 border-top">
+            <small class="text-muted">
+              <i class="fas fa-clock me-1"></i>
+              Last planned: <%= current_user.lesson_plans.maximum(:created_at)&.strftime("%B %d") || "Never" %>
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Usage Stats for Free Users -->
+      <% if current_user.subscription_plan == 'free' %>
+        <div class="card shadow-sm mt-3">
+          <div class="card-header bg-warning text-dark">
+            <h6 class="card-title mb-0">
+              <i class="fas fa-chart-bar me-2"></i>
+              Free Lessons
+            </h6>
+          </div>
+          <div class="card-body">
+            <% remaining = current_user.can_create_lesson_plans? ? (5 - current_user.lesson_plans.count) : 0 %>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span>Remaining free lessons:</span>
+              <span class="badge bg-<%= remaining > 2 ? 'success' : remaining > 0 ? 'warning' : 'danger' %>">
+                <%= remaining %> / 5
+              </span>
+            </div>
+
+            <div class="progress mb-3" style="height: 8px;">
+              <div class="progress-bar bg-<%= remaining > 2 ? 'success' : remaining > 0 ? 'warning' : 'danger' %>"
+                   style="width: <%= ((5 - remaining) / 5.0 * 100).round %>%"></div>
+            </div>
+
+            <% if remaining <= 1 %>
+              <div class="alert alert-warning alert-sm">
+                <small>
+                  <i class="fas fa-exclamation-triangle me-1"></i>
+                  Consider upgrading to Pro for unlimited lesson plans!
+                </small>
+              </div>
+            <% end %>
+
+            <div class="mt-3 pt-3 border-top">
+              <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Pro users get weekly planning tools, lesson analytics, and collaboration features.
+              </small>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize tooltips
+  var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+  var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+  });
+
+  // Form validation
+  const form = document.getElementById('lesson-plan-form');
+  form.addEventListener('submit', function(event) {
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    form.classList.add('was-validated');
+  });
+});
+
+// Weekly Planning Assistant
+function showWeeklyPlanner() {
+  // Create modal for weekly planning
+  const modalHtml = `
+    <div class="modal fade" id="weeklyPlannerModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="fas fa-calendar-week me-2"></i>Weekly Planning Assistant
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-info">
+              <i class="fas fa-lightbulb me-2"></i>
+              <strong>Pro Tip:</strong> Planning your entire week helps ensure curriculum continuity and better time management.
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <h6>Quick Week Templates</h6>
+                <div class="d-grid gap-2">
+                  <button class="btn btn-outline-primary btn-sm" onclick="fillWeekTemplate('math')">
+                    <i class="fas fa-calculator me-1"></i>Math Week
+                  </button>
+                  <button class="btn btn-outline-success btn-sm" onclick="fillWeekTemplate('science')">
+                    <i class="fas fa-flask me-1"></i>Science Week
+                  </button>
+                  <button class="btn btn-outline-info btn-sm" onclick="fillWeekTemplate('english')">
+                    <i class="fas fa-book me-1"></i>English Week
+                  </button>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <h6>This Week's Focus</h6>
+                <p class="small text-muted">Based on your recent lessons, we suggest focusing on:</p>
+                <ul class="small">
+                  <li>Review previous concepts</li>
+                  <li>Introduce new material gradually</li>
+                  <li>Include assessment opportunities</li>
+                  <li>Plan for differentiation</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Maybe Later</button>
+            <button type="button" class="btn btn-primary" onclick="startWeeklyPlanning()">
+              <i class="fas fa-magic me-1"></i>Start Planning
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.insertAdjacentHTML('beforeend', modalHtml);
+  const modal = new bootstrap.Modal(document.getElementById('weeklyPlannerModal'));
+  modal.show();
+
+  // Clean up modal after it's hidden
+  document.getElementById('weeklyPlannerModal').addEventListener('hidden.bs.modal', function() {
+    this.remove();
+  });
+}
+
+function showLessonSuggestions() {
+  const modalHtml = `
+    <div class="modal fade" id="suggestionsModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="fas fa-lightbulb me-2"></i>AI Lesson Suggestions
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-success">
+              <i class="fas fa-robot me-2"></i>
+              <strong>Smart Suggestions:</strong> Based on your teaching history and current curriculum standards.
+            </div>
+
+            <div class="list-group">
+              <div class="list-group-item">
+                <h6 class="mb-1">Fraction Operations Review</h6>
+                <p class="mb-1 small">Perfect for reinforcing last week's concepts</p>
+                <small class="text-muted">Suggested for: Tomorrow</small>
+              </div>
+              <div class="list-group-item">
+                <h6 class="mb-1">Introduction to Decimals</h6>
+                <p class="mb-1 small">Natural progression from fractions</p>
+                <small class="text-muted">Suggested for: This week</small>
+              </div>
+              <div class="list-group-item">
+                <h6 class="mb-1">Real-World Math Applications</h6>
+                <p class="mb-1 small">Engage students with practical examples</p>
+                <small class="text-muted">Suggested for: Friday</small>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Not Now</button>
+            <button type="button" class="btn btn-success" onclick="useSuggestion()">
+              <i class="fas fa-check me-1"></i>Use Suggestion
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.insertAdjacentHTML('beforeend', modalHtml);
+  const modal = new bootstrap.Modal(document.getElementById('suggestionsModal'));
+  modal.show();
+
+  document.getElementById('suggestionsModal').addEventListener('hidden.bs.modal', function() {
+    this.remove();
+  });
+}
+
+function fillWeekTemplate(subject) {
+  // Pre-fill form with subject-specific template
+  document.getElementById('lesson_plan_subject_id').value = getSubjectId(subject);
+  document.getElementById('lesson_plan_topic').value = getWeeklyTopic(subject);
+
+  // Close modal and show success message
+  bootstrap.Modal.getInstance(document.getElementById('weeklyPlannerModal')).hide();
+
+  // Show success toast
+  showToast('Template applied! Customize your lesson below.', 'success');
+}
+
+function startWeeklyPlanning() {
+  bootstrap.Modal.getInstance(document.getElementById('weeklyPlannerModal')).hide();
+  showToast('Weekly planning mode activated! Create 5 lessons for optimal coverage.', 'info');
+}
+
+function useSuggestion() {
+  bootstrap.Modal.getInstance(document.getElementById('suggestionsModal')).hide();
+  document.getElementById('lesson_plan_topic').value = 'Fraction Operations Review';
+  showToast('Suggestion applied! Customize your lesson below.', 'success');
+}
+
+function getSubjectId(subject) {
+  // This would map to actual subject IDs in your database
+  const subjectMap = {
+    'math': '1',
+    'science': '2',
+    'english': '3'
+  };
+  return subjectMap[subject] || '';
+}
+
+function getWeeklyTopic(subject) {
+  const topicMap = {
+    'math': 'Weekly Math Review and New Concepts',
+    'science': 'Scientific Method and Observation',
+    'english': 'Reading Comprehension and Writing Skills'
+  };
+  return topicMap[subject] || '';
+}
+
+function showToast(message, type) {
+  const toastHtml = `
+    <div class="toast align-items-center text-white bg-${type} border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">${message}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  `;
+
+  let toastContainer = document.querySelector('.toast-container');
+  if (!toastContainer) {
+    toastContainer = document.createElement('div');
+    toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+    document.body.appendChild(toastContainer);
+  }
+
+  toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+  const toast = new bootstrap.Toast(toastContainer.lastElementChild);
+  toast.show();
+}
+</script>

@@ -1,0 +1,79 @@
+<div class="day-calendar">
+  <!-- Day Header -->
+  <div class="day-calendar-header">
+    <h4 class="day-title">
+      <%= @current_date.strftime('%A, %B %d, %Y') %>
+      <% if @current_date == Date.current %>
+        <span class="badge bg-info ms-2">Today</span>
+      <% end %>
+    </h4>
+  </div>
+
+  <!-- Day Schedule -->
+  <div class="day-schedule">
+    <% (8..17).each do |hour| %>
+      <div class="hour-block">
+        <div class="hour-label">
+          <span class="hour-time"><%= sprintf('%02d:00', hour) %></span>
+        </div>
+        <div class="hour-content">
+          <div class="time-slot droppable large" 
+               data-date="<%= @current_date.strftime('%Y-%m-%d') %>" 
+               data-time="<%= sprintf('%02d:00', hour) %>">
+            
+            <!-- Scheduled Lessons for this hour -->
+            <% scheduled_for_hour = @scheduled_lessons.select do |schedule|
+                 schedule.scheduled_date == @current_date && 
+                 schedule.start_time.hour == hour
+               end %>
+            
+            <% if scheduled_for_hour.any? %>
+              <% scheduled_for_hour.each do |schedule| %>
+                <div class="scheduled-lesson large" 
+                     data-schedule-id="<%= schedule.id %>"
+                     data-lesson-id="<%= schedule.lesson_plan.id %>">
+                  <div class="lesson-content">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div>
+                        <h6 class="lesson-title mb-1"><%= schedule.lesson_plan.title %></h6>
+                        <div class="lesson-details">
+                          <span class="badge bg-primary me-2"><%= schedule.lesson_plan.subject.name %></span>
+                          <span class="badge bg-info me-2"><%= schedule.lesson_plan.grade_level.name %></span>
+                          <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i><%= schedule.time_range %>
+                          </small>
+                        </div>
+                        <% if schedule.lesson_plan.topic.present? %>
+                          <div class="lesson-topic mt-2">
+                            <small class="text-muted">
+                              <i class="fas fa-lightbulb me-1"></i><%= schedule.lesson_plan.topic %>
+                            </small>
+                          </div>
+                        <% end %>
+                      </div>
+                      <div class="lesson-actions">
+                        <button class="btn btn-sm btn-outline-primary edit-lesson" 
+                                data-schedule-id="<%= schedule.id %>">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger remove-lesson" 
+                                data-schedule-id="<%= schedule.id %>">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <div class="empty-slot">
+                <i class="fas fa-plus text-muted"></i>
+                <span class="text-muted">Drop lesson here</span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

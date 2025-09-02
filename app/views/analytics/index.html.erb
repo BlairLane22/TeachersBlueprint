@@ -1,0 +1,341 @@
+<% content_for :title, "Analytics Dashboard" %>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">📊 Analytics Dashboard</h1>
+        <div class="btn-group" role="group">
+          <%= link_to analytics_curriculum_coverage_path, class: "btn btn-outline-primary" do %>
+            <i class="fas fa-graduation-cap me-1"></i>Curriculum Coverage
+          <% end %>
+          <%= link_to analytics_engagement_analytics_path, class: "btn btn-outline-success" do %>
+            <i class="fas fa-chart-line me-1"></i>Engagement
+          <% end %>
+          <%= link_to analytics_time_balance_path, class: "btn btn-outline-info" do %>
+            <i class="fas fa-clock me-1"></i>Time Balance
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro Upgrade Banner for Non-Pro Users -->
+  <% unless current_user.can_access_analytics? %>
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="alert alert-warning border-0 shadow-sm">
+          <div class="d-flex align-items-center">
+            <div class="me-3">
+              <i class="fas fa-crown fa-2x text-warning"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h5 class="alert-heading mb-1">
+                <i class="fas fa-lock me-2"></i>Analytics Available with Pro Plan
+              </h5>
+              <p class="mb-2">
+                Unlock detailed curriculum coverage tracking, engagement analytics, and time balance insights to optimize your teaching effectiveness.
+              </p>
+              <div class="d-flex gap-2">
+                <%= link_to pricing_path, class: "btn btn-warning btn-sm" do %>
+                  <i class="fas fa-crown me-1"></i>Upgrade to Pro
+                <% end %>
+                <button class="btn btn-outline-secondary btn-sm" onclick="this.closest('.alert').style.display='none'">
+                  <i class="fas fa-times me-1"></i>Dismiss
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Summary Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white <%= 'opacity-50' unless current_user.can_access_analytics? %>">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="card-title">
+                <%= current_user.can_access_analytics? ? @total_lessons_taught : '?' %>
+              </h4>
+              <p class="card-text">Lessons Taught</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-chalkboard-teacher fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card bg-success text-white <%= 'opacity-50' unless current_user.can_access_analytics? %>">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="card-title">
+                <%= current_user.can_access_analytics? ? @total_standards_covered : '?' %>
+              </h4>
+              <p class="card-text">Standards Covered</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-graduation-cap fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card bg-info text-white <%= 'opacity-50' unless current_user.can_access_analytics? %>">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="card-title">
+                <% if current_user.can_access_analytics? %>
+                  <%= @engagement_average || 0 %>/5
+                <% else %>
+                  ?
+                <% end %>
+              </h4>
+              <p class="card-text">Avg Engagement</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-star fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card bg-warning text-white <%= 'opacity-50' unless current_user.can_access_analytics? %>">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="card-title">
+                <%= current_user.can_access_analytics? ? @this_week_lessons : '?' %>
+              </h4>
+              <p class="card-text">This Week's Lessons</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-calendar-week fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Curriculum Coverage Overview -->
+    <div class="col-lg-6 mb-4">
+      <div class="card <%= 'opacity-50' unless current_user.can_access_analytics? %>">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-graduation-cap text-primary me-2"></i>
+            Curriculum Coverage by Subject
+          </h5>
+        </div>
+        <div class="card-body">
+          <% if current_user.can_access_analytics? %>
+            <% if @curriculum_coverage.any? %>
+              <% @curriculum_coverage.each do |subject, data| %>
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-medium"><%= subject %></span>
+                    <span class="badge bg-<%= coverage_badge_color(data[:status]) %>">
+                      <%= data[:percentage] %>%
+                    </span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-<%= coverage_badge_color(data[:status]) %>"
+                         style="width: <%= data[:percentage] %>%"></div>
+                  </div>
+                  <small class="text-muted">
+                    <%= data[:covered] %> of <%= data[:total] %> standards covered
+                  </small>
+                </div>
+              <% end %>
+            <% else %>
+              <div class="text-center py-4">
+                <i class="fas fa-graduation-cap fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No curriculum data available yet.</p>
+                <p class="small">Create lesson plans and link them to curriculum standards to see coverage.</p>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="text-center py-4">
+              <i class="fas fa-lock fa-3x text-muted mb-3"></i>
+              <p class="text-muted">Curriculum coverage analytics available with Pro plan.</p>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-medium">Mathematics</span>
+                  <span class="badge bg-secondary">?%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-secondary" style="width: 0%"></div>
+                </div>
+                <small class="text-muted">? of ? standards covered</small>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="text-center mt-3">
+            <% if current_user.can_access_analytics? %>
+              <%= link_to analytics_curriculum_coverage_path, class: "btn btn-outline-primary btn-sm" do %>
+                View Detailed Coverage <i class="fas fa-arrow-right ms-1"></i>
+              <% end %>
+            <% else %>
+              <%= link_to pricing_path, class: "btn btn-primary btn-sm" do %>
+                <i class="fas fa-crown me-1"></i>Upgrade to Pro
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time Balance Overview -->
+    <div class="col-lg-6 mb-4">
+      <div class="card <%= 'opacity-50' unless current_user.can_access_analytics? %>">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-clock text-info me-2"></i>
+            Time Balance (Last 4 Weeks)
+          </h5>
+        </div>
+        <div class="card-body">
+          <% if current_user.can_access_analytics? %>
+            <% if @time_balance.any? %>
+              <div class="row">
+                <% @time_balance.each do |subject, data| %>
+                  <div class="col-6 mb-3">
+                    <div class="text-center">
+                      <div class="h4 mb-1 text-<%= subject_color_class(subject) %>">
+                        <%= data[:percentage] %>%
+                      </div>
+                      <div class="small text-muted"><%= subject %></div>
+                      <div class="small text-muted"><%= data[:hours] %>h</div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="text-center py-4">
+                <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No time data available yet.</p>
+                <p class="small">Schedule and teach lessons to see time distribution.</p>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="text-center py-4">
+              <i class="fas fa-lock fa-3x text-muted mb-3"></i>
+              <p class="text-muted">Time balance analytics available with Pro plan.</p>
+              <div class="row">
+                <div class="col-6 mb-3">
+                  <div class="text-center">
+                    <div class="h4 mb-1 text-secondary">?%</div>
+                    <div class="small text-muted">Mathematics</div>
+                    <div class="small text-muted">?h</div>
+                  </div>
+                </div>
+                <div class="col-6 mb-3">
+                  <div class="text-center">
+                    <div class="h4 mb-1 text-secondary">?%</div>
+                    <div class="small text-muted">Science</div>
+                    <div class="small text-muted">?h</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="text-center mt-3">
+            <% if current_user.can_access_analytics? %>
+              <%= link_to analytics_time_balance_path, class: "btn btn-outline-info btn-sm" do %>
+                View Time Analysis <i class="fas fa-arrow-right ms-1"></i>
+              <% end %>
+            <% else %>
+              <%= link_to pricing_path, class: "btn btn-info btn-sm" do %>
+                <i class="fas fa-crown me-1"></i>Upgrade to Pro
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Engagement Trends -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card <%= 'opacity-50' unless current_user.can_access_analytics? %>">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-chart-line text-success me-2"></i>
+            Recent Engagement Trends
+          </h5>
+        </div>
+        <div class="card-body">
+          <% if current_user.can_access_analytics? %>
+            <% if @engagement_trends.any? %>
+              <div class="row">
+                <% @engagement_trends.to_a.last(4).each do |week, score| %>
+                  <div class="col-3 text-center">
+                    <div class="h4 mb-1 text-success"><%= score.round(1) %>/5</div>
+                    <div class="small text-muted">Week <%= week.split('-W').last %></div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="text-center py-3">
+                <i class="fas fa-chart-line fa-2x text-muted mb-2"></i>
+                <p class="text-muted small mb-0">No engagement data available yet.</p>
+                <p class="small text-muted">Complete lesson reflections to see trends.</p>
+              </div>
+            <% end %>
+          <% else %>
+            <div class="text-center py-3">
+              <i class="fas fa-lock fa-2x text-muted mb-2"></i>
+              <p class="text-muted small mb-0">Engagement trends available with Pro plan.</p>
+              <div class="row">
+                <div class="col-3 text-center">
+                  <div class="h4 mb-1 text-secondary">?/5</div>
+                  <div class="small text-muted">Week 33</div>
+                </div>
+                <div class="col-3 text-center">
+                  <div class="h4 mb-1 text-secondary">?/5</div>
+                  <div class="small text-muted">Week 34</div>
+                </div>
+                <div class="col-3 text-center">
+                  <div class="h4 mb-1 text-secondary">?/5</div>
+                  <div class="small text-muted">Week 35</div>
+                </div>
+                <div class="col-3 text-center">
+                  <div class="h4 mb-1 text-secondary">?/5</div>
+                  <div class="small text-muted">Week 36</div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="text-center mt-3">
+            <% if current_user.can_access_analytics? %>
+              <%= link_to analytics_engagement_analytics_path, class: "btn btn-outline-success btn-sm" do %>
+                View Engagement Details <i class="fas fa-arrow-right ms-1"></i>
+              <% end %>
+            <% else %>
+              <%= link_to pricing_path, class: "btn btn-success btn-sm" do %>
+                <i class="fas fa-crown me-1"></i>Upgrade to Pro
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

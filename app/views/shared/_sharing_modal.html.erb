@@ -1,0 +1,253 @@
+<!-- Sharing Modal -->
+<div class="modal fade" id="sharingModal" tabindex="-1" aria-labelledby="sharingModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="sharingModalLabel">
+          <i class="fas fa-share-alt me-2"></i>
+          Share "<%= lesson_plan.title %>"
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body">
+        <!-- Tab Navigation -->
+        <ul class="nav nav-tabs" id="sharingTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="email-tab" data-bs-toggle="tab" data-bs-target="#email-pane" type="button" role="tab">
+              <i class="fas fa-envelope me-1"></i> Email
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="link-tab" data-bs-toggle="tab" data-bs-target="#link-pane" type="button" role="tab">
+              <i class="fas fa-link me-1"></i> Share Link
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="social-tab" data-bs-toggle="tab" data-bs-target="#social-pane" type="button" role="tab">
+              <i class="fas fa-hashtag me-1"></i> Social
+            </button>
+          </li>
+        </ul>
+        
+        <!-- Tab Content -->
+        <div class="tab-content mt-3" id="sharingTabContent">
+          <!-- Email Sharing -->
+          <div class="tab-pane fade show active" id="email-pane" role="tabpanel">
+            <%= form_with url: share_via_email_lesson_plan_collaborations_path(lesson_plan), 
+                          method: :post, 
+                          remote: true, 
+                          html: { id: 'email-share-form' } do |form| %>
+              <div class="mb-3">
+                <%= form.label :email_addresses, "Email Addresses", class: "form-label fw-bold" %>
+                <%= form.text_area :email_addresses, 
+                    class: "form-control", 
+                    rows: 3,
+                    placeholder: "Enter email addresses separated by commas...\ne.g., teacher1@school.edu, teacher2@school.edu",
+                    required: true %>
+                <div class="form-text">Separate multiple email addresses with commas</div>
+              </div>
+              
+              <div class="mb-3">
+                <%= form.label :message, "Personal Message (Optional)", class: "form-label fw-bold" %>
+                <%= form.text_area :message, 
+                    class: "form-control", 
+                    rows: 4,
+                    placeholder: "Add a personal message to include with the lesson plan..." %>
+              </div>
+              
+              <div class="d-grid">
+                <%= form.submit "Send Email", class: "btn btn-primary" %>
+              </div>
+            <% end %>
+          </div>
+          
+          <!-- Link Sharing -->
+          <div class="tab-pane fade" id="link-pane" role="tabpanel">
+            <div class="mb-3">
+              <label class="form-label fw-bold">Direct Link</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="directLink" value="<%= lesson_plan_url(lesson_plan) %>" readonly>
+                <button class="btn btn-outline-secondary" type="button" onclick="copyDirectLink()">
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+              <div class="form-text">Anyone with this link can view the lesson plan</div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label fw-bold">Temporary Share Link</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="tempLink" placeholder="Click generate to create a temporary link" readonly>
+                <button class="btn btn-primary" type="button" onclick="generateTempLink()">
+                  Generate
+                </button>
+              </div>
+              <div class="form-text">Creates a link that expires in 30 days</div>
+            </div>
+            
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle me-2"></i>
+              <strong>Note:</strong> Only public lesson plans or those you own can be shared via direct links.
+            </div>
+          </div>
+          
+          <!-- Social Sharing -->
+          <div class="tab-pane fade" id="social-pane" role="tabpanel">
+            <div class="d-grid gap-2">
+              <button class="btn btn-outline-primary" onclick="shareToTwitter()">
+                <i class="fab fa-twitter me-2"></i>Share on Twitter
+              </button>
+              
+              <button class="btn btn-outline-success" onclick="shareToWhatsApp()">
+                <i class="fab fa-whatsapp me-2"></i>Share on WhatsApp
+              </button>
+              
+              <button class="btn btn-outline-info" onclick="shareToLinkedIn()">
+                <i class="fab fa-linkedin me-2"></i>Share on LinkedIn
+              </button>
+              
+              <button class="btn btn-outline-secondary" onclick="copyForSlack()">
+                <i class="fab fa-slack me-2"></i>Copy for Slack
+              </button>
+            </div>
+            
+            <div class="mt-3">
+              <label class="form-label fw-bold">Social Media Text</label>
+              <textarea class="form-control" id="socialText" rows="3" readonly>Check out this <%= lesson_plan.subject.name %> lesson plan for <%= lesson_plan.grade_level.name %>: "<%= lesson_plan.title %>" 
+
+Perfect for teaching <%= lesson_plan.topic %>! 
+
+#Education #Teaching #LessonPlans #<%= lesson_plan.subject.name.gsub(' ', '') %></textarea>
+              <div class="form-text">Pre-written text you can use for social media posts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function copyDirectLink() {
+  const linkInput = document.getElementById('directLink');
+  linkInput.select();
+  navigator.clipboard.writeText(linkInput.value);
+  showCopyFeedback('Direct link copied!');
+}
+
+function generateTempLink() {
+  const button = event.target;
+  const originalText = button.innerHTML;
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  button.disabled = true;
+  
+  fetch('<%= generate_share_link_lesson_plan_collaborations_path(lesson_plan) %>', {
+    method: 'POST',
+    headers: {
+      'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+      'Accept': 'application/json'
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    document.getElementById('tempLink').value = data.url;
+    button.innerHTML = '<i class="fas fa-copy"></i>';
+    button.onclick = () => {
+      document.getElementById('tempLink').select();
+      navigator.clipboard.writeText(data.url);
+      showCopyFeedback('Temporary link copied!');
+    };
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    button.innerHTML = originalText;
+  })
+  .finally(() => {
+    button.disabled = false;
+  });
+}
+
+function shareToTwitter() {
+  const text = document.getElementById('socialText').value;
+  const url = document.getElementById('directLink').value;
+  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`);
+}
+
+function shareToWhatsApp() {
+  const text = document.getElementById('socialText').value;
+  const url = document.getElementById('directLink').value;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`);
+}
+
+function shareToLinkedIn() {
+  const url = document.getElementById('directLink').value;
+  window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`);
+}
+
+function copyForSlack() {
+  const text = document.getElementById('socialText').value;
+  const url = document.getElementById('directLink').value;
+  const slackText = `${text}\n${url}`;
+  
+  navigator.clipboard.writeText(slackText);
+  showCopyFeedback('Slack message copied!');
+}
+
+function showCopyFeedback(message) {
+  // Create temporary toast notification
+  const toast = document.createElement('div');
+  toast.className = 'alert alert-success position-fixed';
+  toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+  toast.innerHTML = `<i class="fas fa-check me-2"></i>${message}`;
+  
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
+
+// Handle email form submission
+document.getElementById('email-share-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(this);
+  const submitBtn = this.querySelector('input[type="submit"]');
+  const originalText = submitBtn.value;
+  
+  submitBtn.value = 'Sending...';
+  submitBtn.disabled = true;
+  
+  fetch(this.action, {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content,
+      'Accept': 'application/json'
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showCopyFeedback(data.message);
+      this.reset();
+      bootstrap.Modal.getInstance(document.getElementById('sharingModal')).hide();
+    } else {
+      alert(data.message);
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Error sending email. Please try again.');
+  })
+  .finally(() => {
+    submitBtn.value = originalText;
+    submitBtn.disabled = false;
+  });
+});
+</script>

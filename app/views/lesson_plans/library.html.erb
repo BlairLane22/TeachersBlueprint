@@ -1,0 +1,246 @@
+<% content_for :title, "Public Lesson Library" %>
+
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h2 mb-1">
+            <i class="fas fa-library text-primary me-2"></i>
+            Public Lesson Library
+          </h1>
+          <p class="text-muted mb-0">
+            Discover and use lesson plans shared by educators worldwide
+          </p>
+        </div>
+        <div>
+          <%= link_to new_lesson_plan_path, class: "btn btn-primary" do %>
+            <i class="fas fa-plus me-2"></i>Create New Lesson
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filters -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <%= form_with url: library_search_path, method: :get, local: true, class: "row g-3 align-items-end" do |form| %>
+            <div class="col-md-4">
+              <%= form.label :q, "Search Lessons", class: "form-label small" %>
+              <div class="input-group">
+                <%= form.text_field :q,
+                    class: "form-control",
+                    placeholder: "Search by title, topic, or objectives...",
+                    value: params[:q] %>
+                <button class="btn btn-primary" type="submit">
+                  <i class="fas fa-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-md-2">
+              <%= form.label :subject_id, "Subject", class: "form-label small" %>
+              <%= form.select :subject_id,
+                  options_from_collection_for_select(@subjects, :id, :name, params[:subject_id]),
+                  { prompt: "All Subjects" },
+                  { class: "form-select form-select-sm" } %>
+            </div>
+
+            <div class="col-md-2">
+              <%= form.label :grade_level_id, "Grade", class: "form-label small" %>
+              <%= form.select :grade_level_id,
+                  options_from_collection_for_select(@grade_levels, :id, :name, params[:grade_level_id]),
+                  { prompt: "All Grades" },
+                  { class: "form-select form-select-sm" } %>
+            </div>
+
+            <div class="col-md-2">
+              <%= form.label :sort, "Sort By", class: "form-label small" %>
+              <%= form.select :sort,
+                  options_for_select([
+                    ['Most Recent', 'newest'],
+                    ['Highest Rated', 'rating'],
+                    ['Most Popular', 'popular'],
+                    ['Title A-Z', 'title']
+                  ], params[:sort] || 'newest'),
+                  {},
+                  { class: "form-select form-select-sm" } %>
+            </div>
+
+            <div class="col-md-2">
+              <%= form.submit "Filter", class: "btn btn-outline-primary btn-sm w-100" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Summary -->
+  <% if params[:q].present? || params[:subject_id].present? || params[:grade_level_id].present? %>
+    <div class="row mb-3">
+      <div class="col-12">
+        <div class="alert alert-info d-flex justify-content-between align-items-center">
+          <div>
+            <i class="fas fa-filter me-2"></i>
+            <strong>Filtered Results:</strong>
+            <% if params[:q].present? %>
+              Search: "<%= params[:q] %>"
+            <% end %>
+            <% if params[:subject_id].present? %>
+              • Subject: <%= Subject.find(params[:subject_id]).name %>
+            <% end %>
+            <% if params[:grade_level_id].present? %>
+              • Grade: <%= GradeLevel.find(params[:grade_level_id]).name %>
+            <% end %>
+          </div>
+          <%= link_to library_path, class: "btn btn-sm btn-outline-info" do %>
+            <i class="fas fa-times me-1"></i> Clear Filters
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Lesson Plans Grid -->
+  <div class="row">
+    <% if @lesson_plans.any? %>
+      <% @lesson_plans.each do |lesson_plan| %>
+        <div class="col-lg-6 col-xl-4 mb-4">
+          <div class="card lesson-plan-card shadow-sm h-100">
+            <div class="card-header bg-white border-bottom">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                  <h6 class="card-title mb-1">
+                    <%= link_to lesson_plan.title, lesson_plan, class: "text-decoration-none text-dark" %>
+                  </h6>
+                  <div class="small text-muted mb-2">
+                    <i class="fas fa-user me-1"></i>by <%= lesson_plan.user.full_name %>
+                    <% if lesson_plan.user.school.present? %>
+                      • <%= lesson_plan.user.school %>
+                    <% end %>
+                  </div>
+                  <div class="small text-muted">
+                    <i class="fas fa-tag me-1"></i><%= lesson_plan.subject.name %> •
+                    <i class="fas fa-users me-1"></i><%= lesson_plan.grade_level.name %>
+                  </div>
+                </div>
+
+                <% if lesson_plan.ratings.any? %>
+                  <div class="text-end">
+                    <div class="rating-stars small">
+                      <% lesson_plan.average_rating.to_i.times do %>
+                        <i class="fas fa-star"></i>
+                      <% end %>
+                      <% (5 - lesson_plan.average_rating.to_i).times do %>
+                        <i class="far fa-star"></i>
+                      <% end %>
+                    </div>
+                    <div class="small text-muted">(<%= lesson_plan.rating_count %>)</div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="mb-3">
+                <h6 class="text-primary mb-2">
+                  <i class="fas fa-bullseye me-1"></i>Topic: <%= lesson_plan.topic %>
+                </h6>
+                <p class="small text-muted mb-2">
+                  <%= truncate(strip_tags(lesson_plan.objectives), length: 100) %>
+                </p>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-clock text-muted me-1"></i>
+                  <span class="small"><%= lesson_plan.duration %> min</span>
+                </div>
+
+                <span class="badge difficulty-badge bg-<%=
+                  case lesson_plan.difficulty_level
+                  when 'Beginner' then 'success'
+                  when 'Elementary' then 'info'
+                  when 'Intermediate' then 'warning'
+                  when 'Advanced' then 'danger'
+                  end
+                %>">
+                  <%= lesson_plan.difficulty_level %>
+                </span>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="badge bg-light text-dark small">
+                    <%= lesson_plan.template_name.split(' ').first %>
+                  </span>
+                  <% if lesson_plan.curriculum_region.present? %>
+                    <span class="badge bg-success small">
+                      <%= lesson_plan.curriculum_region_name %>
+                    </span>
+                  <% end %>
+                </div>
+
+                <small class="text-muted">
+                  <%= time_ago_in_words(lesson_plan.created_at) %> ago
+                </small>
+              </div>
+            </div>
+
+            <div class="card-footer bg-light">
+              <div class="d-flex gap-2">
+                <%= link_to lesson_plan, class: "btn btn-sm btn-outline-primary flex-fill" do %>
+                  <i class="fas fa-eye me-1"></i> View
+                <% end %>
+                <%= link_to duplicate_lesson_plan_path(lesson_plan), class: "btn btn-sm btn-primary flex-fill" do %>
+                  <i class="fas fa-copy me-1"></i> Use This
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Pagination -->
+      <div class="col-12">
+        <div class="d-flex justify-content-center">
+          <%= paginate @lesson_plans if respond_to?(:paginate) %>
+        </div>
+      </div>
+
+    <% else %>
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-body text-center py-5">
+            <i class="fas fa-search fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted mb-3">No lesson plans found</h4>
+            <p class="text-muted mb-4">
+              <% if params[:q].present? || params[:subject_id].present? || params[:grade_level_id].present? %>
+                Try adjusting your search criteria or browse all lessons.
+              <% else %>
+                Be the first to share a lesson plan with the community!
+              <% end %>
+            </p>
+
+            <div class="d-flex gap-2 justify-content-center">
+              <% if params[:q].present? || params[:subject_id].present? || params[:grade_level_id].present? %>
+                <%= link_to library_path, class: "btn btn-outline-primary" do %>
+                  <i class="fas fa-list me-2"></i>Browse All Lessons
+                <% end %>
+              <% end %>
+
+              <%= link_to new_lesson_plan_path, class: "btn btn-primary" do %>
+                <i class="fas fa-plus me-2"></i>Create & Share a Lesson
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

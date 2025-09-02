@@ -1,0 +1,482 @@
+<% content_for :title, "AI-Powered Lesson Planning for Educators" %>
+
+<!-- Hero Section -->
+<div class="bg-primary text-white">
+  <div class="container py-5">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <h1 class="display-4 fw-bold mb-4">
+          Transform Your Teaching with 
+          <span class="text-warning">AI-Powered</span> 
+          Lesson Plans
+        </h1>
+        <p class="lead mb-4">
+          Create comprehensive, curriculum-aligned lesson plans in minutes, not hours. 
+          Join thousands of educators saving time and improving student outcomes.
+        </p>
+        
+        <div class="d-flex gap-3 mb-4">
+          <%= link_to new_user_registration_path, class: "btn btn-warning btn-lg px-4" do %>
+            <i class="fas fa-rocket me-2"></i>Start Free Trial
+          <% end %>
+          <%= link_to pricing_path, class: "btn btn-outline-light btn-lg px-4" do %>
+            <i class="fas fa-tags me-2"></i>View Pricing
+          <% end %>
+        </div>
+        
+        <div class="d-flex align-items-center text-light">
+          <i class="fas fa-check-circle me-2"></i>
+          <span class="me-4">First 5 Lessons FREE!</span>
+          <i class="fas fa-check-circle me-2"></i>
+          <span class="me-4">No Credit Card Required</span>
+          <i class="fas fa-check-circle me-2"></i>
+          <span>Instant Access</span>
+        </div>
+      </div>
+      
+      <div class="col-lg-6 text-center">
+        <div class="position-relative">
+          <div class="bg-white rounded-3 shadow-lg p-4 mx-auto" style="max-width: 400px;">
+            <div class="text-dark">
+              <h5 class="text-primary mb-3">
+                <i class="fas fa-magic me-2"></i>Generate Lesson Plan
+              </h5>
+              <div class="text-start">
+                <div class="mb-2">
+                  <small class="text-muted">Subject:</small>
+                  <div class="badge bg-primary">Grade 5 Science</div>
+                </div>
+                <div class="mb-2">
+                  <small class="text-muted">Topic:</small>
+                  <div class="fw-bold">Ecosystems & Food Webs</div>
+                </div>
+                <div class="mb-3">
+                  <small class="text-muted">Duration:</small>
+                  <div class="badge bg-info">60 minutes</div>
+                </div>
+                <div class="d-grid">
+                  <button class="btn btn-success" disabled>
+                    <i class="fas fa-check me-2"></i>Generated in 30 seconds!
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Section -->
+<div class="bg-light py-5">
+  <div class="container">
+    <div class="row text-center">
+      <div class="col-md-3 mb-4">
+        <div class="h2 text-primary fw-bold">5★</div>
+        <div class="text-muted">Average Rating</div>
+      </div>
+      <div class="col-md-3 mb-4">
+        <div class="h2 text-success fw-bold">3-6</div>
+        <div class="text-muted">Hours Saved Per Week</div>
+      </div>
+      <div class="col-md-3 mb-4">
+        <div class="h2 text-info fw-bold">10K+</div>
+        <div class="text-muted">Lessons Created</div>
+      </div>
+      <div class="col-md-3 mb-4">
+        <div class="h2 text-warning fw-bold">30sec</div>
+        <div class="text-muted">Avg Generation Time</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Features Section -->
+<div class="py-5">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-12 text-center">
+        <h2 class="display-5 fw-bold mb-3">Why Teachers Love Lesson Blueprint</h2>
+        <p class="lead text-muted">Everything you need to create outstanding lesson plans</p>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="fas fa-brain fa-2x"></i>
+            </div>
+            <h5 class="card-title">AI-Powered Generation</h5>
+            <p class="card-text text-muted">
+              Advanced AI creates comprehensive lesson plans aligned with curriculum standards in seconds.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="fas fa-graduation-cap fa-2x"></i>
+            </div>
+            <h5 class="card-title">Curriculum Aligned</h5>
+            <p class="card-text text-muted">
+              Automatically aligns with Common Core, Ontario Curriculum, IB, and other regional standards.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="fas fa-users-cog fa-2x"></i>
+            </div>
+            <h5 class="card-title">Smart Differentiation</h5>
+            <p class="card-text text-muted">
+              Automatic adaptations for ESL, special needs, and gifted learners in every lesson plan.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <div class="bg-warning text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="fas fa-edit fa-2x"></i>
+            </div>
+            <h5 class="card-title">Easy Customization</h5>
+            <p class="card-text text-muted">
+              Drag-and-drop editor lets you customize every aspect of your lesson plan.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <div class="bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="fas fa-download fa-2x"></i>
+            </div>
+            <h5 class="card-title">Multiple Export Options</h5>
+            <p class="card-text text-muted">
+              Export to PDF, Word, Google Docs, or push directly to Google Classroom.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body text-center p-4">
+            <div class="bg-purple text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="fas fa-share-alt fa-2x"></i>
+            </div>
+            <h5 class="card-title">Collaborate & Share</h5>
+            <p class="card-text text-muted">
+              Share with colleagues, contribute to the public library, and discover new ideas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- How It Works -->
+<div class="bg-light py-5">
+  <div class="container">
+    <div class="row mb-5">
+      <div class="col-12 text-center">
+        <h2 class="display-5 fw-bold mb-3">How It Works</h2>
+        <p class="lead text-muted">Create professional lesson plans in 3 simple steps</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-4 mb-4">
+        <div class="text-center">
+          <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+            <span class="h3 fw-bold mb-0">1</span>
+          </div>
+          <h5 class="fw-bold">Input Your Requirements</h5>
+          <p class="text-muted">
+            Select grade level, subject, topic, and learning objectives.
+            Choose your curriculum standard and lesson template.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 mb-4">
+        <div class="text-center">
+          <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+            <span class="h3 fw-bold mb-0">2</span>
+          </div>
+          <h5 class="fw-bold">AI Generates Your Lesson</h5>
+          <p class="text-muted">
+            Our AI creates a comprehensive lesson plan with activities, assessments,
+            differentiation strategies, and curriculum alignment.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 mb-4">
+        <div class="text-center">
+          <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+            <span class="h3 fw-bold mb-0">3</span>
+          </div>
+          <h5 class="fw-bold">Customize & Export</h5>
+          <p class="text-muted">
+            Edit, customize, and export your lesson plan to PDF, Word,
+            or push directly to Google Classroom.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Featured Lessons -->
+<% if @featured_lessons.any? %>
+  <div class="py-5">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-12 text-center">
+          <h2 class="h3 fw-bold mb-3">Featured Lesson Plans</h2>
+          <p class="text-muted">Discover high-quality lessons shared by our community</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <% @featured_lessons.limit(3).each do |lesson_plan| %>
+          <div class="col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <span class="badge bg-primary mb-2"><%= lesson_plan.subject.name %></span>
+                    <h6 class="card-title"><%= lesson_plan.title %></h6>
+                    <p class="text-muted small mb-2">
+                      <i class="fas fa-user me-1"></i><%= lesson_plan.user.full_name %> •
+                      <i class="fas fa-users me-1"></i><%= lesson_plan.grade_level.name %>
+                    </p>
+                  </div>
+                  <% if lesson_plan.ratings.any? %>
+                    <div class="text-end">
+                      <div class="rating-stars small text-warning">
+                        <% lesson_plan.average_rating.to_i.times do %>
+                          <i class="fas fa-star"></i>
+                        <% end %>
+                        <% (5 - lesson_plan.average_rating.to_i).times do %>
+                          <i class="far fa-star"></i>
+                        <% end %>
+                      </div>
+                      <div class="small text-muted">(<%= lesson_plan.rating_count %>)</div>
+                    </div>
+                  <% end %>
+                </div>
+
+                <p class="card-text small">
+                  <%= truncate(strip_tags(lesson_plan.objectives), length: 100) %>
+                </p>
+
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="small text-muted">
+                    <i class="fas fa-clock me-1"></i><%= lesson_plan.duration %> min
+                  </div>
+                  <%= link_to lesson_plan, class: "btn btn-sm btn-outline-primary" do %>
+                    View Lesson <i class="fas fa-arrow-right ms-1"></i>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="text-center">
+        <%= link_to library_path, class: "btn btn-primary btn-lg" do %>
+          <i class="fas fa-library me-2"></i>Explore Full Library
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Testimonials -->
+<div class="bg-light py-5">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-12 text-center">
+        <h2 class="h3 fw-bold mb-3">What Teachers Are Saying</h2>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="rating-stars text-warning mb-2">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+            <p class="card-text">
+              "This has completely transformed my lesson planning! What used to take me 3 hours now takes 20 minutes. 
+              The differentiation suggestions are spot-on."
+            </p>
+            <div class="d-flex align-items-center">
+              <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                <i class="fas fa-user"></i>
+              </div>
+              <div>
+                <div class="fw-bold">Sarah Johnson</div>
+                <div class="small text-muted">5th Grade Teacher, Ontario</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="rating-stars text-warning mb-2">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+            <p class="card-text">
+              "The curriculum alignment feature is incredible. I never have to worry about missing standards anymore. 
+              My principal loves the consistency across our grade level."
+            </p>
+            <div class="d-flex align-items-center">
+              <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                <i class="fas fa-user"></i>
+              </div>
+              <div>
+                <div class="fw-bold">Michael Chen</div>
+                <div class="small text-muted">Middle School Science, California</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4 mb-4">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="rating-stars text-warning mb-2">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+            <p class="card-text">
+              "The public library is amazing! I've found so many creative ideas from other teachers. 
+              It's like having a global teaching community at my fingertips."
+            </p>
+            <div class="d-flex align-items-center">
+              <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                <i class="fas fa-user"></i>
+              </div>
+              <div>
+                <div class="fw-bold">Emma Rodriguez</div>
+                <div class="small text-muted">High School English, Texas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA Section -->
+<div class="bg-primary text-white py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 text-center">
+        <h2 class="display-5 fw-bold mb-3">Ready to Transform Your Teaching?</h2>
+        <p class="lead mb-4">
+          Join thousands of educators who have already saved hundreds of hours with Lesson Blueprint.
+        </p>
+        
+        <div class="d-flex gap-3 justify-content-center mb-4">
+          <%= link_to new_user_registration_path, class: "btn btn-warning btn-lg px-5" do %>
+            <i class="fas fa-rocket me-2"></i>Get Started Free
+          <% end %>
+          <%= link_to new_user_session_path, class: "btn btn-outline-light btn-lg px-5" do %>
+            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+          <% end %>
+        </div>
+
+        <!-- Demo Login Section -->
+        <div class="bg-white bg-opacity-10 rounded-3 p-4 mb-4">
+          <h6 class="text-warning mb-3">
+            <i class="fas fa-play-circle me-2"></i>Try Demo Accounts
+          </h6>
+          <div class="row">
+            <div class="col-md-6 mb-2">
+              <div class="small">
+                <strong>Elementary Teacher:</strong><br>
+                <code class="text-light">sarah.johnson@demo.com</code><br>
+                <code class="text-light">password123</code>
+              </div>
+            </div>
+            <div class="col-md-6 mb-2">
+              <div class="small">
+                <strong>High School Teacher:</strong><br>
+                <code class="text-light">michael.chen@demo.com</code><br>
+                <code class="text-light">password123</code>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <p class="mt-3 mb-0 text-light">
+          <small>
+            <i class="fas fa-shield-alt me-1"></i>
+            No credit card required • Cancel anytime • 30-day money-back guarantee
+          </small>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.bg-purple {
+  background-color: #6f42c1 !important;
+}
+
+.hero-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.feature-icon {
+  transition: transform 0.3s ease;
+}
+
+.card:hover .feature-icon {
+  transform: scale(1.1);
+}
+</style>

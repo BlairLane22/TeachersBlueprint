@@ -1,0 +1,251 @@
+<!-- Header -->
+<div class="dashboard-header">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+      <div class="col">
+        <h1 class="dashboard-title">Dashboard</h1>
+        <p class="dashboard-subtitle">Welcome back, <%= current_user.first_name %></p>
+      </div>
+      <div class="col-auto">
+        <%= link_to new_lesson_plan_path, class: "btn btn-primary" do %>
+          <i class="fas fa-plus me-2"></i>Create lesson plan
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid pb-5">
+
+    <!-- Metrics Grid -->
+    <div class="row g-4 mb-5">
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Total lessons</span>
+          </div>
+          <div class="metric-value"><%= number_with_delimiter(@total_lesson_plans) %></div>
+          <div class="metric-change positive">
+            <i class="fas fa-arrow-up"></i>
+            <span>+<%= @this_month_plans %> this month</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Public lessons</span>
+          </div>
+          <div class="metric-value"><%= number_with_delimiter(@public_lesson_plans) %></div>
+          <div class="metric-change neutral">
+            <span><%= ((@public_lesson_plans.to_f / [@total_lesson_plans, 1].max) * 100).round(1) %>% of total</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">This month</span>
+          </div>
+          <div class="metric-value"><%= number_with_delimiter(@this_month_plans) %></div>
+          <div class="metric-change <%= @this_month_plans > 0 ? 'positive' : 'neutral' %>">
+            <% if @this_month_plans > 0 %>
+              <i class="fas fa-arrow-up"></i>
+              <span>Active</span>
+            <% else %>
+              <span>No activity</span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Plan</span>
+          </div>
+          <div class="metric-value"><%= @subscription_plan.humanize %></div>
+          <div class="metric-change <%= @subscription_plan == 'free' ? 'neutral' : 'positive' %>">
+            <% if @subscription_plan == 'free' %>
+              <span><%= @remaining_free_plans %> lessons left</span>
+            <% else %>
+              <i class="fas fa-crown"></i>
+              <span>Unlimited</span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Planning Alert -->
+    <%
+      this_week_lessons = current_user.lesson_plans.where('created_at >= ?', 1.week.ago).count
+      upcoming_lessons_needed = 5 - this_week_lessons # Assuming 5 lessons per week
+    %>
+    <% if upcoming_lessons_needed > 0 %>
+      <div class="alert alert-info d-flex align-items-center mb-4">
+        <i class="fas fa-calendar-week fa-2x text-info me-3"></i>
+        <div class="flex-grow-1">
+          <h6 class="alert-heading mb-1">Weekly Planning Reminder</h6>
+          <p class="mb-2">You've created <strong><%= this_week_lessons %></strong> lessons this week.
+          Consider planning <strong><%= upcoming_lessons_needed %></strong> more to stay ahead!</p>
+        </div>
+        <div>
+          <%= link_to new_lesson_plan_path, class: "btn btn-info" do %>
+            <i class="fas fa-plus me-1"></i>Plan Now
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Main Content Grid -->
+    <div class="row g-4">
+      <!-- Recent Lesson Plans -->
+      <div class="col-lg-8">
+        <div class="content-card">
+          <div class="content-card-header">
+            <h3 class="content-card-title">Recent lesson plans</h3>
+            <p class="content-card-subtitle">Your latest created lessons</p>
+          </div>
+          <div class="content-card-body p-0">
+            <% if @recent_lesson_plans.any? %>
+              <ul class="dashboard-list">
+                <% @recent_lesson_plans.each do |lesson_plan| %>
+                  <%= link_to lesson_plan_path(lesson_plan), class: "dashboard-list-item" do %>
+                    <div class="list-item-content">
+                      <div class="list-item-title"><%= lesson_plan.title %></div>
+                      <div class="list-item-subtitle">
+                        <%= lesson_plan.subject.name %> • <%= lesson_plan.grade_level.name %> •
+                        <% if lesson_plan.public? %>
+                          <span class="badge bg-success">
+                            <i class="fas fa-globe me-1"></i>Public
+                          </span>
+                        <% else %>
+                          <span class="badge bg-secondary">
+                            <i class="fas fa-lock me-1"></i>Private
+                          </span>
+                        <% end %>
+                      </div>
+                    </div>
+                    <div class="list-item-meta">
+                      <%= time_ago_in_words(lesson_plan.created_at) %> ago
+                    </div>
+                  <% end %>
+                <% end %>
+              </ul>
+              <div class="p-3 border-top">
+                <%= link_to lesson_plans_path, class: "btn btn-sm btn-outline-primary" do %>
+                  View all lesson plans
+                <% end %>
+              </div>
+            <% else %>
+              <div class="text-center py-5">
+                <div class="text-muted mb-3">
+                  <i class="fas fa-book fa-3x opacity-25"></i>
+                </div>
+                <h5 class="text-muted">No lesson plans yet</h5>
+                <p class="text-muted mb-3">Create your first lesson plan to get started</p>
+                <%= link_to new_lesson_plan_path, class: "btn btn-primary" do %>
+                  <i class="fas fa-plus me-2"></i>Create lesson plan
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <!-- Recent Activity -->
+        <div class="content-card mb-4">
+          <div class="content-card-header">
+            <h3 class="content-card-title">Recent activity</h3>
+            <p class="content-card-subtitle">Your latest actions</p>
+          </div>
+          <div class="content-card-body p-0">
+            <% if @recent_activity.any? %>
+              <% @recent_activity.each do |activity| %>
+                <div class="activity-item">
+                  <div class="activity-icon <%= activity[:color] || 'primary' %>">
+                    <i class="<%= activity[:icon] %>"></i>
+                  </div>
+                  <div class="activity-content">
+                    <div class="activity-title"><%= activity[:title] %></div>
+                    <div class="activity-time"><%= time_ago_in_words(activity[:time]) %> ago</div>
+                  </div>
+                </div>
+              <% end %>
+            <% else %>
+              <div class="text-center py-4">
+                <div class="text-muted mb-2">
+                  <i class="fas fa-clock fa-2x opacity-25"></i>
+                </div>
+                <p class="text-muted mb-0">No recent activity</p>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="content-card">
+          <div class="content-card-header">
+            <h3 class="content-card-title">Quick actions</h3>
+            <p class="content-card-subtitle">Common tasks</p>
+          </div>
+          <div class="content-card-body p-0">
+            <ul class="dashboard-list">
+              <% @quick_actions.each do |action| %>
+                <%= link_to action[:url], class: "dashboard-list-item" do %>
+                  <div class="activity-icon <%= action[:color] || 'primary' %>">
+                    <i class="<%= action[:icon] %>"></i>
+                  </div>
+                  <div class="list-item-content">
+                    <div class="list-item-title"><%= action[:title] %></div>
+                    <div class="list-item-subtitle"><%= action[:description] %></div>
+                  </div>
+                <% end %>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Free Plan Usage (if applicable) -->
+        <% if @subscription_plan == 'free' && @remaining_free_plans %>
+          <div class="content-card mt-4">
+            <div class="content-card-header">
+              <h3 class="content-card-title">Usage</h3>
+              <p class="content-card-subtitle">Free plan limits</p>
+            </div>
+            <div class="content-card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="metric-label">Lessons used</span>
+                <span class="fw-medium"><%= 5 - @remaining_free_plans %> of 5</span>
+              </div>
+              <div class="progress mb-3" style="height: 8px;">
+                <div class="progress-bar bg-primary" style="width: <%= ((5 - @remaining_free_plans) / 5.0 * 100).round %>%"></div>
+              </div>
+              <% if @remaining_free_plans <= 2 %>
+                <div class="alert alert-warning p-3 mb-3">
+                  <div class="fw-medium mb-1">
+                    <% if @remaining_free_plans > 0 %>
+                      <%= @remaining_free_plans %> lessons remaining
+                    <% else %>
+                      No lessons remaining
+                    <% end %>
+                  </div>
+                  <div class="small">Upgrade to Pro for unlimited lessons</div>
+                </div>
+              <% end %>
+              <%= link_to billing_path, class: "btn btn-primary btn-sm w-100" do %>
+                <i class="fas fa-crown me-2"></i>Upgrade to Pro
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
